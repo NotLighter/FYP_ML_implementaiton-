@@ -1,0 +1,161 @@
+# Continuous integration: every pull request and every push to main.
+# Actions are pinned to commit SHAs (Dependabot keeps them current).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: backend/api (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/api
+    services:
+      # Throwaway database for the integration tests; the password exists only inside this job.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rahyaab_admin
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: rahyaab
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rahyaab_admin -d rahyaab"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://rahyaab_admin:ci-only-password@localhost:5432/rahyaab
+      TEST_DATABASE_URL: postgresql+psycopg://api_rw:ci-only-password@localhost:5432/rahyaab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - name: Migrate the test database and set the API role's password
+        env:
+          DATABASE_URL: ${{ env.TEST_ADMIN_DATABASE_URL }}
+        run: |
+          uv run alembic upgrade head
+          uv run python -c "import psycopg; c = psycopg.connect('postgresql://rahyaab_admin:ci-only-password@localhost:5432/rahyaab', autocommit=True); c.execute(\"ALTER ROLE api_rw PASSWORD 'ci-only-password'\")"
+      - name: Tests (the database tests must run, not skip)
+        run: |
+          uv run pytest -q -rs | tee /tmp/pytest.txt
+          ! grep -q "SKIPPED" /tmp/pytest.txt
+
+  scoring:
+    name: backend/scoring (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/scoring
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest -q
+
+  mobile:
+    name: frontend/mobile (types, lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  dashboard:
+    name: frontend/dashboard (types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/dashboard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/dashboard/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: No inline scripts (the CSP forbids them)
+        run: "! grep -E '<script>[^<]' dist/index.html"
+
+  design-and-config:
+    name: docs, database, tokens and infrastructure checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: OpenAPI spec lint
+        run: npx --yes @redocly/cli@2 lint docs/api/openapi.yaml
+      - name: Database schema parses (PostgreSQL parser)
+        run: pip install pglast && python -c "import pglast,sys; pglast.parse_sql(open('database/schema.sql',encoding='utf-8').read()); print('schema ok')"
+      - name: Docs audit (links and requirement, test, ADR and RFC IDs)
+        run: python tools/docs_audit.py
+      - name: Design tokens are in sync
+        run: python design/tokens/check_tokens.py
+      - name: The app's common-names copy matches the API's
+        run: python tools/check_names.py
+      - name: Stream rules have sources and verification levels
+        run: python tools/check_streams.py
+      - name: Kubernetes overlays render and match the API schemas
+        run: |
+          mkdir -p /tmp/k8s
+          kubectl kustomize infra/k8s/overlays/staging > /tmp/k8s/staging.yaml
+          kubectl kustomize infra/k8s/overlays/production > /tmp/k8s/production.yaml
+          docker run --rm -v /tmp/k8s:/w ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary -kubernetes-version 1.31.0 /w/staging.yaml /w/production.yaml
+      - name: Docker Compose files are valid
+        working-directory: infra/docker
+        run: |
+          cp .env.example .env
+          mkdir -p secrets && touch secrets/data_key_wrapper secrets/backup.env
+          echo "GLITCHTIP_DIGEST=0000000000000000000000000000000000000000000000000000000000000000" >> .env
+          echo "RELEASE_TAG=ci" >> .env
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - name: No ':latest' images in Compose files
+        run: "! grep -nE 'image: [^ ]+:latest\\b' infra/docker/*.yml"
+      - name: No tracked files that .gitignore ignores
+        run: test -z "$(git ls-files -ci --exclude-standard)"

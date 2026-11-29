@@ -1,0 +1,405 @@
+{
+  "common": {
+    "appName": "rahyaab",
+    "continue": "Continue",
+    "comingSoon": "Coming soon",
+    "logoLabel": "Rahyaab logo",
+    "back": "Back",
+    "help": "What is this screen for?",
+    "close": "Close"
+  },
+  "onboarding": {
+    "welcome": {
+      "mascotLabel": "Hudhud the hoopoe, carrying a letter",
+      "title": "A letter from you, five years from now.",
+      "body": "Hudhud carries it. Most of it is smudged. Live your year, a week at a time, and the ink will settle.",
+      "promise": "No right answers. No clock. Nothing is saved until your family says OK.",
+      "start": "Get started"
+    },
+    "join": {
+      "header": "Join",
+      "help": "Join your class with the code from your teacher. We never ask for your name, phone number, email or photo.",
+      "title": "Let's set you up",
+      "codeLabel": "Class code from your teacher",
+      "codeHint": "6 letters and numbers, like RYB-4K2",
+      "nicknameLabel": "Nickname",
+      "nicknameHint": "2 to 20 letters or numbers. Not your real name.",
+      "gradeLabel": "Your class",
+      "gradeOption": "Class {{grade}}",
+      "birthLabel": "When you were born",
+      "birthHint": "Only the month and year.",
+      "monthLabel": "Month you were born",
+      "monthPlaceholder": "Month",
+      "yearLabel": "Year you were born",
+      "yearPlaceholder": "Year",
+      "months": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "privacy": "We never ask for your name, phone number, email or photo.",
+      "looksRight": "Looks right",
+      "next": "Next",
+      "joining": "Joining…",
+      "fixFields": "Some answers need fixing. The first one is selected.",
+      "codeHelpTitle": "Need help with the code?",
+      "codeHelpBody": "Your teacher writes it on the board or in the class WhatsApp group. Codes never use the letters O and I or the numbers 0 and 1.",
+      "errors": {
+        "codeFormat": "Codes have 6 letters and numbers, like RYB-4K2.",
+        "codeLookalike": "Codes never use O, 0, I or 1. Check that letter with your teacher, like RYB-4K2.",
+        "codeNotAccepted": "That code didn't work. Check each letter with your teacher.",
+        "nicknameRequired": "Choose a nickname, like Ayesha_10.",
+        "nicknameFormat": "Use 2 to 20 letters or numbers, like Ayesha_10.",
+        "nicknamePhone": "Please don't add a phone number or email. Use a nickname instead.",
+        "nicknameFullName": "This looks like a full name. A nickname keeps you private, like Ayesha_10.",
+        "gradeRequired": "Pick your class: 8, 9, 10, 11 or 12.",
+        "birthRequired": "Pick the month and the year you were born.",
+        "schoolInactive": "Your school's Rahyaab access isn't active right now. Please tell your teacher.",
+        "tooMany": "Too many tries for now. Please try again in {{minutes}} min.",
+        "offline": "You're offline. Joining needs the internet once. Everything you typed is kept.",
+        "failed": "Something went wrong on our side. Please try again in a few minutes.",
+        "nicknameTaken": "Someone in your class already uses this nickname. Pick another, like one below.",
+        "deviceBlocked": "This phone can't join Rahyaab. Please talk to your teacher."
+      },
+      "ideas": "Need an idea? Tap one:",
+      "moreIdeas": "Show others",
+      "takenIdeas": "Try one of these instead:",
+      "useIdea": "Use the nickname {{idea}}"
+    },
+    "ageStop": {
+      "title": "Rahyaab is for students aged 13 and over",
+      "body": "Thank you for wanting to try it. Ask your teacher about other ways to explore careers.",
+      "back": "Back to the start"
+    }
+  },
+  "tabs": {
+    "home": "Home",
+    "explore": "Explore",
+    "family": "Family",
+    "you": "You"
+  },
+  "home": {
+    "title": "Hello!",
+    "consentPendingTitle": "Waiting for your family's OK",
+    "consentPendingBody": "Until then, nothing you play is saved.",
+    "consentPendingAction": "Enter the slip code",
+    "gameLab": "Game lab (development build only)",
+    "seePaths": "See my paths",
+    "prologue": "Practice week",
+    "weekTitle": "Week {{n}}",
+    "practiceNote": "Just practice: nothing here counts towards your paths.",
+    "stepOf": "Step {{n}} of {{total}}",
+    "minutesLeft": "Time left this week: about {{n}} min",
+    "start": "Start",
+    "continue": "Continue",
+    "allDone": "You have played every week. Well done!",
+    "pathsLocked": "Your paths open after {{weeks}} weeks of play, so they rest on enough of your choices.",
+    "weeksDone": "{{n}} of {{total}} weeks done"
+  },
+  "library": {
+    "title": "Explore",
+    "help": "Every study path, explained. Tap a path to see who it suits and where it can lead.",
+    "levels": {
+      "8": "After class 8",
+      "9-10": "After Matric",
+      "11-12": "After Intermediate"
+    },
+    "levelHints": {
+      "8": "Matric groups",
+      "9-10": "Intermediate streams and other routes",
+      "11-12": "University fields and other routes"
+    },
+    "suits": "Suits people who like {{list}}.",
+    "tests": "Entry tests: {{list}}",
+    "checkBadge": "Check with your school",
+    "whoTitle": "Who it suits",
+    "needsTitle": "What you need first",
+    "testsTitle": "Entry tests",
+    "leadsTitle": "Where it can lead",
+    "examplesTitle": "For example",
+    "durationTitle": "How long",
+    "notesTitle": "Good to know",
+    "similarTitle": "Similar paths to compare",
+    "verify": "Some details differ by board. Check them with your school.",
+    "subjectsTitle": "What you study",
+    "costTitle": "Typical cost (estimate)",
+    "costPerYear": "About PKR {{min}} to {{max}} a year.",
+    "costTotal": "About PKR {{min}} to {{max}} in total.",
+    "costNote": "An estimate: fees differ by school and city. Checked {{date}}.",
+    "missing": "Still being checked: {{list}}.",
+    "facts": {
+      "subjects": "subjects",
+      "duration": "how long it takes",
+      "cost": "typical cost"
+    },
+    "source": "Interest profile based on O*NET job data (U.S. Department of Labor).",
+    "next": {
+      "work": "Work",
+      "b_tech_later": "A B.Tech degree later"
+    },
+    "notFound": "This path is not in the library."
+  },
+  "play": {
+    "title": "Play",
+    "help": "Pick what you like: no answer is right or wrong, and there is no timer. Take a break any time; you will carry on from here.",
+    "loading": "Getting your next step ready…",
+    "problem": "This part did not open. Go back home and try again.",
+    "backHome": "Back to home",
+    "prologueDone": "Practice done! Your first real week is ready.",
+    "weekDone": "Week {{n}} done. Well done!",
+    "takeBreak": "Take a break"
+  },
+  "family": {
+    "title": "Share with family",
+    "help": "Make a link so your family can see your paths. You can turn a link off at any time.",
+    "lead": "This is what your family will see when they open your link.",
+    "loading": "Getting your paths…",
+    "previewTitle": "Family report",
+    "previewPaths": "Your top paths",
+    "previewPath": "{{name}}: {{band}}",
+    "previewPlanB": "Plan B: {{list}}",
+    "previewMore": "They will also see why each path fits you, and questions to talk about together. They will see your nickname, not your real name.",
+    "expires": "A link works for 30 days.",
+    "make": "Make a link",
+    "makeHint": "Makes a new link to your latest paths.",
+    "making": "Making your link…",
+    "newTitle": "Your new link",
+    "newBody": "You can see this link only now. Copy it or send it to your family.",
+    "copy": "Copy link",
+    "copyHint": "Puts the link on your phone, ready to paste.",
+    "copied": "Link copied.",
+    "send": "Send the link",
+    "sendHint": "Choose WhatsApp or another app.",
+    "shareMessage": "Here are my Rahyaab paths. Let's talk about them together: {{url}}",
+    "linksTitle": "Your links",
+    "noLinks": "You have not made a link yet.",
+    "turnOff": "Turn off",
+    "turnOffLabel": "Turn off family link {{n}}",
+    "turnOffHint": "The link stops working at once.",
+    "confirmTitle": "Turn off this link?",
+    "confirmBody": "Anyone with this link will not see your paths any more. You can make a new link later.",
+    "confirmKeep": "Keep it",
+    "retry": "Try again",
+    "consentAction": "Add your family's OK",
+    "playAction": "Go to Home",
+    "link": {
+      "label": "Family link {{n}}",
+      "active": "Days left: {{days}}",
+      "expired": "Expired",
+      "revoked": "Turned off",
+      "views": "Times opened: {{times}}"
+    },
+    "problem": {
+      "no_result": "Play first. When your paths are ready, you can share them here.",
+      "consent": "Sharing opens once your family says OK.",
+      "offline": "No internet. Sharing needs a connection.",
+      "rate_limited": "You made a lot of links today. Try again tomorrow.",
+      "signed_out": "Please join your class again.",
+      "error": "Something went wrong. Try again."
+    }
+  },
+  "you": {
+    "title": "You",
+    "devReset": "Start onboarding again (development build only)"
+  },
+  "settings": {
+    "title": "Accessibility",
+    "readAloud": "Read aloud",
+    "readAloudHint": "Show a speaker button next to lines, choices and explanations.",
+    "autoRead": "Auto-read",
+    "autoReadHint": "Read each new story line out loud by itself.",
+    "autoReadTalkBack": "Paused while TalkBack is on, so two voices don't talk at once. The speaker buttons still work.",
+    "readingSpeed": "Reading speed",
+    "speeds": {
+      "0_75": "0.75×",
+      "1": "1×",
+      "1_25": "1.25×",
+      "1_5": "1.5×"
+    },
+    "textSize": "Text size",
+    "textSizeHint": "Adds to your phone's text size, up to twice as big.",
+    "sizes": {
+      "1": "100%",
+      "1_25": "125%",
+      "1_5": "150%",
+      "2": "200%"
+    },
+    "sample": "This is how text looks.",
+    "readingFont": "Reading font",
+    "readingFontHint": "An easier-to-read font with more space between letters.",
+    "highContrast": "High contrast",
+    "highContrastHint": "Stronger colours that are easier to see.",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHint": "Fewer moving effects. On when your phone's own setting is on."
+  },
+  "profile": {
+    "title": "Your details",
+    "help": "Your board and group decide which paths are open to you. You can change them any time.",
+    "loading": "Getting your details…",
+    "offline": "You're offline. Your details load when you're back online.",
+    "problem": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "classLabel": "Your class",
+    "classValue": "Class {{n}}",
+    "classHint": "Your class code sets this.",
+    "boardLabel": "Your board",
+    "boardHint": "The board that sets your exams.",
+    "boardPlaceholder": "Choose your board",
+    "matricGroupLabel": "Your Matric group",
+    "matricGroupHint": "The group you study in class 9 and 10.",
+    "interGroupLabel": "Your Intermediate stream",
+    "interGroupHint": "What you study in class 11 and 12.",
+    "groupPlaceholder": "Choose your group",
+    "notSure": "Not sure yet",
+    "noGroupYet": "You choose your Matric group at the end of class 8. Rahyaab helps you with that.",
+    "situationLabel": "My situation (optional)",
+    "situationHint": "Choose one if it is true for you.",
+    "situationNone": "None of these",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. Your next paths will use these details.",
+    "notForYourClass": "This group is not for your class. Please choose again.",
+    "promptTitle": "Which group are you in?",
+    "promptBody": "Your group changes which paths are open to you.",
+    "promptAction": "Add your group",
+    "youLink": "Your details",
+    "boards": {
+      "FBISE": "Federal Board (FBISE)",
+      "PUNJAB": "Punjab boards (BISE)",
+      "SINDH": "Sindh boards",
+      "KPK": "Khyber Pakhtunkhwa boards",
+      "BALOCHISTAN": "Balochistan board",
+      "AJK": "Azad Jammu and Kashmir board",
+      "CAMBRIDGE": "Cambridge (O and A Level)",
+      "OTHER": "Another board"
+    },
+    "group": {
+      "matric_science_bio": "Science (Biology)",
+      "matric_science_cs": "Science (Computer Science)",
+      "matric_humanities": "Humanities / Arts",
+      "matric_technical": "Matric Technical"
+    },
+    "situations": {
+      "repeating_class": "I am repeating this class",
+      "private_candidate": "I study privately (private candidate)",
+      "returning_learner": "I left school and I am coming back",
+      "changed_board": "I moved to another board or province",
+      "o_a_level": "I study O-Level or A-Level",
+      "dae": "I study for a diploma (DAE)",
+      "madrassa_or_foreign": "I have a madrassa or foreign certificate"
+    }
+  },
+  "consent": {
+    "header": "Family OK",
+    "help": "Your family says OK on a paper form from school. Enter the code from that slip here, now or later.",
+    "title": "Your family's OK slip",
+    "body": "Your teacher gives your family a paper form. When they sign it and your teacher records it, you get a slip with a code.",
+    "codeLabel": "Code on the slip",
+    "codeHint": "8 letters and numbers, like AB23-CD45",
+    "submit": "Use this code",
+    "checking": "Checking…",
+    "later": "I'll do it later",
+    "waiting": "Until your family says OK, you can look around, but nothing you play is saved.",
+    "helpTitle": "Need help with the slip?",
+    "helpBody": "The code is printed on the slip your teacher gives back. Codes never use O, 0, I or 1. If it still doesn't work, ask your teacher.",
+    "errors": {
+      "format": "Slip codes have 8 letters and numbers, like AB23-CD45.",
+      "lookalike": "Slip codes never use O, 0, I or 1. Check that letter on the slip.",
+      "notAccepted": "That code didn't work. Check each letter on the slip, or ask your teacher.",
+      "offline": "You're offline. Please try again when you have internet."
+    }
+  },
+  "results": {
+    "title": "Your paths",
+    "provisional": "A first look: the game is not finished yet, so these paths are a starting point, not an answer.",
+    "loading": "Working out your paths…",
+    "confidenceLabel": "How sure we are: {{level}}",
+    "confidence": {
+      "high": "sure",
+      "medium": "fairly sure",
+      "low": "not sure yet"
+    },
+    "band": {
+      "strong": "Strong fit",
+      "good": "Good fit",
+      "worth_a_look": "Worth a look"
+    },
+    "reason": {
+      "interest_match": "Your choices lean towards {{types}}, and so does this path.",
+      "ability_support": "Your task results support it.",
+      "keeps_doors_open": "It keeps {{doors}} open.",
+      "path_strength": "It suits people who enjoy {{types}}."
+    },
+    "type": {
+      "R": "hands-on work",
+      "I": "science",
+      "A": "creative work",
+      "S": "helping people",
+      "E": "leading others",
+      "C": "organising"
+    },
+    "and": " and ",
+    "doorsTitle": "Where it can lead",
+    "doorState": {
+      "open": "open",
+      "extra_step": "possible with an extra step",
+      "closed": "closed from this path"
+    },
+    "checkWithBoard": "Check this with your school or board.",
+    "doorNote": {
+      "needs_biology_at_matric": "Needs Biology at Matric."
+    },
+    "route": {
+      "additional_subject": "Way round: pass the missing subject separately.",
+      "switch_group_window": "Way round: switch to a Biology group early in class 9."
+    },
+    "planB": "Plan B: {{name}}",
+    "why": "Why this?",
+    "hideWhy": "Hide",
+    "aboutPath": "More about this path",
+    "basedOn": "Based on {{choices}} choices over {{weeks}} weeks.",
+    "whyCount": "{{type}} {{chosen}} of {{offered}} times",
+    "whyChoices": "You picked {{list}}.",
+    "whyTop": "Your top interests: {{list}}.",
+    "whyPath": "This path suits people who like {{list}}.",
+    "sources": "Rules come from official sources, checked on the dates in our records.",
+    "retry": "Try again",
+    "state": {
+      "more_play": "Not sure about you yet. One more week?",
+      "more_play_body": "Play a little more, and your paths will show here.",
+      "incomplete_profiles_body": "Both game profiles have not arrived yet. Check your connection, then try again.",
+      "consent": "Your paths open once your family says OK.",
+      "not_supported": "Paths for your class come later.",
+      "offline": "No internet. Your paths need a connection.",
+      "signed_out": "Please join your class again.",
+      "error": "Something went wrong. Try again."
+    }
+  },
+  "stream": {
+    "pre_medical": "FSc Pre-Medical",
+    "pre_engineering": "FSc Pre-Engineering",
+    "ics": "ICS (Computer Science)",
+    "icom": "I.Com (Commerce)",
+    "fa_humanities": "FA / Humanities",
+    "general_science": "General Science",
+    "dae": "DAE (Associate Engineering diploma)",
+    "tech_vocational": "Technical and vocational certificate",
+    "a_level": "A Level subjects (after O Level)",
+    "nursing_diploma_early": "Nursing and allied health after Matric"
+  },
+  "listen": {
+    "start": "Read aloud",
+    "stop": "Stop reading",
+    "noVoice": "To hear this, add an English voice: phone Settings → Text-to-speech → Google Text-to-speech → Install voice data.",
+    "noAudio": "This line has no audio yet."
+  }
+}
