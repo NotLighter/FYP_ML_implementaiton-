@@ -39,8 +39,8 @@ export interface Progress {
   completedWeeks: number[];
 }
 
-/** Full scored games needed before results open: Valley Explorer and Apna Mela. */
-export const WEEKS_FOR_RESULTS = 2;
+/** Scored weeks needed before results open (FR-52). */
+export const WEEKS_FOR_RESULTS = 4;
 
 export function startProgress(plan: WeekPlan): Progress {
   return { planId: plan.id, weekIndex: 0, stepIndex: 0, completedWeeks: [] };
@@ -91,6 +91,19 @@ export function resultsUnlocked(plan: WeekPlan, p: Progress): boolean {
 export function minutesLeftThisWeek(plan: WeekPlan, p: Progress): number {
   const week = plan.weeks[p.weekIndex];
   return week ? (week.steps.length - p.stepIndex) * plan.minutesPerStep : 0;
+}
+
+/** Home's "This week" list (S-07): every step of the current week with its state. After the last week, that
+ * week with every step done, so Home still shows the games. */
+export function weekRows(plan: WeekPlan, p: Progress): { week: Week; rows: { step: Step; state: 'done' | 'next' | 'later' }[] } | null {
+  const playing = plan.weeks[p.weekIndex];
+  const week = playing ?? plan.weeks[plan.weeks.length - 1];
+  if (!week) return null;
+  const rows = week.steps.map((step, i) => ({
+    step,
+    state: !playing || i < p.stepIndex ? ('done' as const) : i === p.stepIndex ? ('next' as const) : ('later' as const),
+  }));
+  return { week, rows };
 }
 
 /** Plan mistakes: unknown modules, duplicate step ids, weeks outside 0-4 or out of order. Empty when fine. */

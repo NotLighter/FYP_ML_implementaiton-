@@ -18,7 +18,6 @@ from sqlalchemy import Engine, text
 from support import World, sha
 
 from rahyaab_api.ratelimit import hit
-from rahyaab_api.routers.events import _valid_interest_profile
 
 URL = "/v1/events:batch"
 JOIN_URL = "/v1/auth/student/join"
@@ -200,19 +199,6 @@ def test_bad_events_are_rejected_one_by_one(api: TestClient, world: World, pack:
         "unknown_item",
     ]
     assert world.scalar("SELECT count(*) FROM quarantine WHERE student_id = :s", s=p.student_id) == 7
-
-
-def test_interest_profile_payload_requires_known_source_and_finite_scores() -> None:
-    profile: dict[str, Any] = {
-        "source": "valley-explorer",
-        "scoring_version": "valley-riasec-1.0.0",
-        "available": True,
-        **dict.fromkeys("RIASEC", 50),
-    }
-    assert _valid_interest_profile(profile)
-    for key, value in (("source", "unknown"), ("available", 1), ("R", float("nan")), ("C", 101)):
-        assert not _valid_interest_profile({**profile, key: value})
-    assert not _valid_interest_profile({**profile, "extra": 1})
 
 
 def test_someone_elses_run_is_refused(api: TestClient, world: World, pack: str) -> None:

@@ -3,10 +3,11 @@
 import json
 import random
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
-from rahyaab_scoring import interests, recommend, rules
+from rahyaab_scoring import congruence, interests, recommend, rules
 from rahyaab_scoring.interests import PAIRS, Choice
 
 FRAMEWORKS = Path(__file__).resolve().parents[3] / "design" / "game" / "frameworks"
@@ -41,27 +42,6 @@ def test_malformed_choices_are_ignored_and_pairs_are_order_free() -> None:
     assert interests.canonical_pair("S-R") == "R-S" and interests.canonical_pair("Q-R") is None
 
 
-def source_profiles() -> dict[str, dict[str, float]]:
-    return {
-        "valley-explorer": {"R": 80, "I": 90, "A": 30, "S": 40, "E": 20, "C": 50},
-        "apna-mela": {"R": 70, "I": 80, "A": 40, "S": 30, "E": 20, "C": 50},
-    }
-
-
-def test_native_profiles_are_combined_as_continuous_scores() -> None:
-    scores = interests.score_profiles(source_profiles())
-    assert scores.choices == 0
-    assert scores.theta["I"] > scores.theta["R"] > scores.theta["A"]
-    assert scores.coverage == 1.0 and scores.se["I"] > 0
-
-
-def test_native_profiles_require_complete_finite_scores() -> None:
-    bad = source_profiles()
-    bad["apna-mela"]["C"] = float("nan")
-    with pytest.raises(ValueError, match="invalid C"):
-        interests.score_profiles(bad)
-
-
 # ------------------------------------------------------------------------------------------ rules
 def test_doors_follow_the_gates_with_sources() -> None:
     eng = {d.to: d for d in rules.doors_for("pre_engineering", STREAMS).doors}
@@ -71,8 +51,18 @@ def test_doors_follow_the_gates_with_sources() -> None:
 
 
 def test_unverified_gates_are_never_stated_as_rules() -> None:
-    (door,) = rules.doors_for("a_level", STREAMS).doors
+    # No door rests only on an unverified gate since IBCC was read (streams 1.5.0), so mark one unverified here.
+    gates = [
+        g | {"verification": "unverified"} if g["id"] == "engineering_marks" else g for g in STREAMS["gates"]
+    ]
+    (door,) = [
+        d
+        for d in rules.doors_for("pre_engineering", STREAMS | {"gates": gates}).doors
+        if d.to == "engineering"
+    ]
     assert door.check_with_board and door.state == "extra_step" and door.verification == "unverified"
+    (verified,) = rules.doors_for("a_level", STREAMS).doors
+    assert not verified.check_with_board and verified.verification == "primary"
 
 
 def test_biology_requirement_uses_the_current_group() -> None:
@@ -106,7 +96,7 @@ def context(weeks: int = 4) -> recommend.Context:
 
 def test_top3_cards_are_complete() -> None:  # FR-46, FR-53
     r = recommend.recommend(play("IRCSEA"), context(), STREAMS, SCORING)
-    assert r.mode == "matric" and len(r.ranked) == 3
+    assert r.mode == "inter" and len(r.ranked) == 3
     assert len({c["stream_id"] for c in r.ranked}) == 3
     fits = [c["fit"] for c in r.ranked]
     assert fits == sorted(fits, reverse=True)
@@ -115,46 +105,6 @@ def test_top3_cards_are_complete() -> None:  # FR-46, FR-53
         assert 2 <= len(card["reasons"]) <= 3
         assert len(card["plan_b"]) >= 1 and card["stream_id"] not in card["plan_b"]
     assert r.provisional and r.confidence in {"medium", "low"}  # never "high" before the pilot
-
-
-def test_completed_source_profiles_use_native_scores_and_stay_provisional() -> None:
-    profiles = source_profiles()
-    versions = {"apna-mela": "apna-mela-riasec-1.0.0", "valley-explorer": "valley-riasec-1.0.0"}
-    result = recommend.recommend(
-        [],
-        context(weeks=2),
-        STREAMS,
-        SCORING,
-        source_profiles=profiles,
-        profile_versions=versions,
-    )
-    assert result.provisional and result.confidence == "low"
-    assert result.model_versions["irt"] == interests.PROFILE_MODEL_ID
-    assert result.features["choices"] == 0
-    assert result.features["source_profiles"] == profiles
-    assert all(card["fit_band"] != "strong" for card in result.ranked)
-
-
-def test_profile_results_are_idempotent_and_sensitive_to_either_game() -> None:
-    profiles = source_profiles()
-    versions = {"valley-explorer": "v1", "apna-mela": "a1"}
-    first = recommend.recommend(
-        [], context(weeks=2), STREAMS, SCORING, source_profiles=profiles, profile_versions=versions
-    )
-    reordered = recommend.recommend(
-        [],
-        context(weeks=2),
-        STREAMS,
-        SCORING,
-        source_profiles=dict(reversed(list(profiles.items()))),
-        profile_versions=dict(reversed(list(versions.items()))),
-    )
-    changed = {**profiles, "apna-mela": {**profiles["apna-mela"], "R": 10}}
-    next_result = recommend.recommend(
-        [], context(weeks=2), STREAMS, SCORING, source_profiles=changed, profile_versions=versions
-    )
-    assert first.input_hash == reordered.input_hash
-    assert first.input_hash != next_result.input_hash
 
 
 def test_an_investigative_realistic_student_gets_science_paths() -> None:
@@ -268,6 +218,203 @@ def test_same_inputs_same_hash_and_order_does_not_matter() -> None:  # V7
     assert a.ranked == b.ranked
 
 
-def test_other_classes_are_not_supported_yet() -> None:
+# ------------------------------------------------------------------------------------ class modes (FR-50)
+@pytest.mark.parametrize(
+    ("grade", "mode", "level"),
+    [
+        (8, "matric", "8"),
+        (9, "inter", "9-10"),
+        (10, "inter", "9-10"),
+        (11, "university", "11-12"),
+        (12, "university", "11-12"),
+    ],
+)
+def test_tc_score_18_every_class_ranks_its_own_paths(grade: int, mode: str, level: str) -> None:
+    r = recommend.recommend(play("IRCSEA"), recommend.Context(grade=grade, weeks_played=4), STREAMS, SCORING)
+    ids = {p["id"] for p in STREAMS["by_class"][level]["paths"]}
+    assert r.mode == mode and len(r.ranked) == 3
+    assert {c["stream_id"] for c in r.ranked} <= ids  # never a path from another class
+    assert all(c["plan_b"] and set(c["plan_b"]) <= ids for c in r.ranked)
+
+
+def test_tc_score_18_class_8_a_science_minded_student_gets_a_science_group() -> None:
+    r = recommend.recommend(play("IRCSEA"), recommend.Context(grade=8, weeks_played=4), STREAMS, SCORING)
+    assert r.ranked[0]["stream_id"] in {"matric_science_bio", "matric_science_cs"}
+    people = recommend.recommend(play("SAECIR"), recommend.Context(grade=8, weeks_played=4), STREAMS, SCORING)
+    assert (
+        people.ranked[0]["stream_id"] != r.ranked[0]["stream_id"]
+    )  # the interests decide, not the list order
+
+
+def test_tc_score_19_class_11_12_ranks_university_fields_by_interest() -> None:
+    sci = recommend.recommend(play("IRCSEA"), recommend.Context(grade=11, weeks_played=4), STREAMS, SCORING)
+    assert {"engineering", "computer_science", "natural_sciences"} & {c["stream_id"] for c in sci.ranked}
+    arts = recommend.recommend(play("AESCRI"), recommend.Context(grade=12, weeks_played=4), STREAMS, SCORING)
+    assert not {"engineering", "computer_science"} & {c["stream_id"] for c in arts.ranked}
+
+
+@pytest.mark.parametrize("grade", [7, 13])
+def test_classes_outside_8_to_12_are_not_supported(grade: int) -> None:
     with pytest.raises(recommend.NotSupported):
-        recommend.recommend(play("IRCSEA"), recommend.Context(grade=11), STREAMS, SCORING)
+        recommend.recommend(play("IRCSEA"), recommend.Context(grade=grade, weeks_played=4), STREAMS, SCORING)
+
+
+# ------------------------------------------------------------------------------------------ abilities
+def test_measured_abilities_move_the_fit_and_give_a_reason() -> None:
+    choices = play("IRCSEA")
+    context = recommend.Context(grade=9, weeks_played=4)
+    plain = recommend.recommend(choices, context, STREAMS, SCORING)
+    strong = recommend.recommend(choices, context, STREAMS, SCORING, {"logic": 1.5, "numerical": 1.5})
+    weak = recommend.recommend(choices, context, STREAMS, SCORING, {"logic": -1.5, "numerical": -1.5})
+
+    # General Science lists numerical and logic: strong puzzle results give it a higher fit than weak ones.
+    path = next(p for p in STREAMS["by_class"]["9-10"]["paths"] if p["id"] == "general_science")
+    theta = interests.score(choices).theta
+
+    def fit(ability: dict[str, float]) -> float:
+        return congruence.path_fit(path["id"], theta, path["riasec"], ability, path["abilities"]).fit
+
+    # (Not "higher than with no puzzles": without abilities the fit is interest alone, renormalised.)
+    assert fit({"logic": 1.5, "numerical": 1.5}) > fit({"logic": -1.5, "numerical": -1.5})
+    assert [c["stream_id"] for c in strong.ranked] != [c["stream_id"] for c in weak.ranked]
+    assert any(r["code"] == "ability_support" for card in strong.ranked for r in card["reasons"])
+    assert not any(r["code"] == "ability_support" for card in plain.ranked for r in card["reasons"])
+    # Weak puzzle results lower the fit but are never given as a reason for a path.
+    assert not any(r["code"] == "ability_support" for card in weak.ranked for r in card["reasons"])
+    # The ability model is named only when it was used, so results without puzzles keep their input hash.
+    assert "m2" not in plain.model_versions and strong.model_versions["m2"].startswith("m2-interim")
+    assert strong.input_hash != plain.input_hash != weak.input_hash
+    assert recommend.recommend(choices, context, STREAMS, SCORING, {}).input_hash == plain.input_hash
+
+
+def test_no_ranking_before_week_four() -> None:  # FR-52
+    choices = play("IRCSEA")  # clear and complete, but played in fewer than four weeks
+    for weeks in (0, 1, 3):
+        with pytest.raises(recommend.InsufficientEvidence) as e:
+            recommend.recommend(choices, recommend.Context(grade=9, weeks_played=weeks), STREAMS, SCORING)
+        assert e.value.reason == "too_few_weeks"
+    assert recommend.recommend(choices, recommend.Context(grade=9, weeks_played=4), STREAMS, SCORING).ranked
+
+
+def test_tc_score_16_the_ability_reason_names_the_puzzles_that_went_well() -> None:
+    r = recommend.recommend(
+        play("IRCSEA"),
+        recommend.Context(grade=9, weeks_played=4),
+        STREAMS,
+        SCORING,
+        {"spatial": 1.5, "planning": -1},
+    )
+    reasons = [x for card in r.ranked for x in card["reasons"] if x["code"] == "ability_support"]
+    assert reasons and all(x["families"] and "planning" not in x["families"] for x in reasons)
+
+
+# ---------------------------------------------------------------------------------------------- marks
+def test_tc_score_17_marks_count_for_the_paths_that_use_those_subjects() -> None:
+    choices = play("IRCSEA")
+    good = {"biology": 92.0, "chemistry": 88.0, "physics": 85.0}
+    r = recommend.recommend(
+        choices, recommend.Context(grade=10, weeks_played=4, marks=good), STREAMS, SCORING
+    )
+    assert "marks" in r.contributions["pre_medical"]
+    card = next((c for c in r.ranked if c["stream_id"] == "pre_medical"), None)
+    if card is not None:
+        assert any(x["code"] == "marks_support" for x in card["reasons"])
+    plain = recommend.recommend(choices, recommend.Context(grade=10, weeks_played=4), STREAMS, SCORING)
+    assert r.input_hash != plain.input_hash
+
+
+def test_tc_score_17_every_marks_subject_in_scoring_json_is_a_known_subject() -> None:
+    mapping = SCORING["m3_recommender"]["congruence"]["marks_subjects"]
+    ids = {p["id"] for level in STREAMS["by_class"].values() for p in level["paths"]}
+    mapping = {k: v for k, v in mapping.items() if not k.startswith("_")}
+    assert ids <= set(mapping)  # every path of every class says which marks count (FR-50)
+    assert set(mapping) <= ids
+    assert all(set(v) <= set(congruence.MARKS_SUBJECTS) for v in mapping.values())
+
+
+BOARD_ONLY = {p["id"]: p["boards"] for p in STREAMS["by_class"]["8"]["paths"] if p.get("boards")}
+BOARDS = ("FBISE", "PUNJAB", "SINDH", "KPK", "BALOCHISTAN", "AJK", "OTHER", None)
+
+
+def test_tc_score_20_board_only_matric_groups_are_suggested_only_on_their_boards() -> None:
+    # Punjab: PCTB notification M-49-03/PCTB/2025 and the BISE Lahore SSC syllabus 2025-27 (4 Matric-Tech groups).
+    # FBISE: FDE Matric-Tech prospectus 2026-27; AJK: DCRD revised scheme of studies IX-X (March 2025).
+    assert BOARD_ONLY == {
+        "matric_tech_health": ["PUNJAB"],
+        "matric_tech_agriculture": ["PUNJAB"],
+        "matric_tech_fashion": ["PUNJAB"],
+        "matric_tech_computer": ["PUNJAB"],
+        "matric_tech_trade": ["FBISE", "AJK"],
+    }
+    seen: dict[str, set[str]] = {}
+    for prefer in ("SIRCEA", "ASECIR", "RICSAE", "ISRCEA", "AESRIC", "SAIERC", "RCIEAS", "CRIESA"):
+        choices = play(prefer)
+        for board in BOARDS:
+            r = recommend.recommend(
+                choices, recommend.Context(grade=8, weeks_played=4, board=board), STREAMS, SCORING
+            )
+            shown = {c["stream_id"] for c in r.ranked} | {b for c in r.ranked for b in c["plan_b"]}
+            wrong = {g for g in shown & BOARD_ONLY.keys() if board not in BOARD_ONLY[g]}
+            assert not wrong, (prefer, board, wrong)
+            seen.setdefault(str(board), set()).update(shown & BOARD_ONLY.keys())
+    assert seen["PUNJAB"] and seen["FBISE"] | seen["AJK"]  # their students can be shown them
+    assert not seen["SINDH"] and not seen["KPK"] and not seen["None"]
+
+
+def test_tc_score_20_biology_in_the_matric_tech_groups() -> None:
+    for group in ("matric_tech_fashion", "matric_tech_computer", "matric_tech_trade"):
+        assert rules.has_biology(group) is False, group  # no Biology in their schemes of studies
+    # Biology (Tech): whether colleges count it as Matric Biology for Pre-Medical is not verified.
+    assert rules.has_biology("matric_tech_health") is None
+    assert rules.has_biology("matric_tech_agriculture") is None
+
+
+# ------------------------------------------------------------------------------------------ situations (FR-104)
+A_LEVEL_BUNDLES = {"a_level_medical", "a_level_engineering", "a_level_computing", "a_level_humanities"}
+
+
+def test_tc_edge_13_an_o_level_student_gets_a_level_bundles_not_intermediate_streams() -> None:
+    choices = play("ISRCEA")
+    for grade in (8, 9, 10):
+        r = recommend.recommend(
+            choices, recommend.Context(grade=grade, weeks_played=4, situation="o_a_level"), STREAMS, SCORING
+        )
+        assert r.mode == "alevel"
+        assert {c["stream_id"] for c in r.ranked} <= A_LEVEL_BUNDLES
+        assert "current_fit" not in r.features  # no Matric group to check
+    # An O Level group at class 9 is the same student, with or without the situation.
+    by_group = recommend.recommend(
+        choices, recommend.Context(grade=9, weeks_played=4, current_group="o_level"), STREAMS, SCORING
+    )
+    assert by_group.mode == "alevel"
+
+
+def test_tc_edge_13_bundles_are_only_for_o_level_students_and_follow_ibcc() -> None:
+    plain = recommend.recommend(play("ISRCEA"), recommend.Context(grade=9, weeks_played=4), STREAMS, SCORING)
+    assert plain.mode == "inter" and not {c["stream_id"] for c in plain.ranked} & A_LEVEL_BUNDLES
+    paths = {p["id"]: p for p in STREAMS["by_class"]["9-10"]["paths"]}
+    for pid in A_LEVEL_BUNDLES:
+        assert paths[pid]["situations"] == ["o_a_level"]
+        source = urlparse(paths[pid]["subjects_by_board"]["CAMBRIDGE"]["source_url"])
+        assert source.scheme == "https" and source.hostname == "ibcc.edu.pk"
+    medicine = {d.to: d for d in rules.doors_for("a_level_medical", STREAMS).doors}["medicine"]
+    assert medicine.state == "open"
+    assert {d.to: d for d in rules.doors_for("a_level_engineering", STREAMS).doors}[
+        "medicine"
+    ].state == "closed"
+
+
+def test_tc_edge_13_the_situation_changes_the_hash_only_when_it_is_set() -> None:
+    choices = play("ISRCEA")
+    base = recommend.Context(grade=11, weeks_played=4)
+    a = recommend.recommend(choices, base, STREAMS, SCORING)
+    b = recommend.recommend(
+        choices, recommend.Context(grade=11, weeks_played=4, situation=None), STREAMS, SCORING
+    )
+    c = recommend.recommend(
+        choices, recommend.Context(grade=11, weeks_played=4, situation="repeating_class"), STREAMS, SCORING
+    )
+    assert a.input_hash == b.input_hash != c.input_hash
+    assert c.mode == "university"  # TC-EDGE-11: the mode follows the class; no penalty
+    assert c.features["situation"] == "repeating_class" and "situation" not in a.features
+    assert [x["stream_id"] for x in c.ranked] == [x["stream_id"] for x in a.ranked]

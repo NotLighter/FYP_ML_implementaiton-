@@ -62,7 +62,6 @@ EVENT_TYPES = Literal[
     "plan_committed",
     "scene_start",
     "choice_made",
-    "interest_profile",
     "reaction",
     "value_choice",
     "calibration_tap",
@@ -140,27 +139,6 @@ def _free_text_problem(value: object, depth: int = 0) -> bool:
     if isinstance(value, dict):
         return any(_free_text_problem(v, depth + 1) for v in value.values())
     return True
-
-
-def _valid_interest_profile(data: object) -> bool:
-    if not isinstance(data, dict):
-        return False
-    expected = {"source", "scoring_version", "available", "R", "I", "A", "S", "E", "C"}
-    if set(data) != expected:
-        return False
-    if not isinstance(data["source"], str) or data["source"] not in {"valley-explorer", "apna-mela"}:
-        return False
-    if not isinstance(data["scoring_version"], str) or not data["scoring_version"]:
-        return False
-    if not isinstance(data["available"], bool):
-        return False
-    return all(
-        not isinstance(data[trait], bool)
-        and isinstance(data[trait], int | float)
-        and 0 <= data[trait] <= 100
-        and math.isfinite(data[trait])
-        for trait in ("R", "I", "A", "S", "E", "C")
-    )
 
 
 def uuid7_time(event_id: UUID) -> datetime | None:
@@ -279,9 +257,6 @@ def ingest(engine: Engine, student: CurrentStudent, raw_events: list[object]) ->
             event = Event.model_validate(raw)
         except ValidationError:
             reject(event_id, _readable_id(raw, "run_id"), "schema", raw)
-            continue
-        if event.event_type == "interest_profile" and not _valid_interest_profile(event.data):
-            reject(event.event_id, event.run_id, "schema", raw)
             continue
         if event.data is not None and _free_text_problem(event.data):
             reject(event_id, event.run_id, "schema", raw)

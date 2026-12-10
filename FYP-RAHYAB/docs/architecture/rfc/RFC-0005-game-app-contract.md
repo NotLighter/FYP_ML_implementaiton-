@@ -105,10 +105,10 @@ The week loop (`src/game/weekLoop.ts`, FR-13–17) plays modules in the order th
 - **Home** shows this week, the step and the time left, and one button that starts or continues it.
 - **The player** (`src/app/play.tsx`) runs each step as its own run. After a step finishes, the place is saved and the next step starts. After a week's last step the host sends `week_complete` (data `{week}`) once, uploads, and the student goes back home. "Take a break" leaves at any time (`quit`) and keeps the place; "?" explains the screen. There is no timer.
 - **Saved progress** (FR-15): the place in the plan and each step's own saved state are kept per student in the encrypted local database (`src/game/progress.ts`), so a shared phone keeps students apart and closing the app resumes the same step.
-- **Results** open after the two scored campaigns are complete: Valley Explorer and Apna Mela (FR-52). The server receives each game's native, versioned RIASEC profile in an `interest_profile` event and uses both profiles without converting answers to binary pairs.
+- **Results** open after 4 scored weeks (FR-52); Home says why they are locked until then. The server counts `week_complete` events from non-practice runs (RFC-0003).
 - `planProblems()` names plan mistakes: unknown modules, repeated step ids, weeks outside 0–4 or out of order, empty weeks.
 
-The active plan is `src/game/gamePlan.ts`: the existing Ink prologue is unchanged in practice week 0, followed by Valley Explorer in week 1 and Apna Mela in week 2. Both campaigns run full-screen. Existing dummy-plan progress is migrated while preserving only whether the prologue was completed.
+Until the game's content exists, the active plan is `src/game/samplePlan.ts`: the sample module over the 30 pairs of `design/game/frameworks/pairs.json`, in its target schedule (a test checks they match).
 
 ### The game lab
 
@@ -147,8 +147,8 @@ It is not game content. Copy it as a starting point.
 ## Rollout and testing
 
 - `src/game/contract.test.ts` (`pnpm test`) covers the module, event and data checks, the envelope fields and limits, the never-decreasing time, `quit` on leaving, development versus release behaviour, experiments and saved progress, and UUIDv7.
-- `src/game/weekLoop.test.ts` covers the week loop, the unchanged prologue, both-game results unlock, plan migration, `week_complete` sent once and only by the host, and per-step saved state. Backend tests cover profile validation and scoring.
-- Events go to the encrypted SQLite outbox (ADR-0010) and `POST /v1/events:batch`; each game keeps its own progress in the encrypted, per-student store.
+- `src/game/weekLoop.test.ts` covers the week loop: every step in order, each week finished once, results opening only after four scored weeks, resuming and fitting saved progress to a changed plan, plan mistakes, the sample plan matching `pairs.json`, `week_complete` sent once and only by the host, and per-step saved state.
+- **Built:** events go to the encrypted SQLite outbox (ADR-0010) and `POST /v1/events:batch`; saved progress and the week's place are in the same database. Modules did not change.
 - **Tested on the emulator (15 Nov 2026):** the prologue and the first steps of week 1 played through Home and the player; the server received the planned pairs, the practice flag on week 0 and one `week_complete`; a break and a full app restart resumed at the same step.
 
 ## Open questions

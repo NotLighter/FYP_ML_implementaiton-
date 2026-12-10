@@ -1,11 +1,11 @@
 // Where the week loop keeps its place on the phone (FR-15): week progress and each step's saved module
 // state, per student, in the encrypted local database (sync/sqliteOutbox.ts, the kv table). Shared phones
-// keep each student's place apart.
+// keep each student's place apart. The active plan is the game plan (gamePlan.ts).
 
-import type { JsonValue } from './contract.ts';
-import type { SaveStore } from './run.ts';
-import { GAME_PLAN } from './gamePlan.ts';
-import { fitProgress, type Progress, type WeekPlan } from './weekLoop.ts';
+import type { JsonValue } from './contract';
+import type { SaveStore } from './run';
+import { GAME_PLAN } from './gamePlan';
+import { fitProgress, type Progress, type WeekPlan } from './weekLoop';
 
 type Kv = {
   get<T>(key: string): T | null;
@@ -15,16 +15,7 @@ type Kv = {
 export const ACTIVE_PLAN: WeekPlan = GAME_PLAN;
 
 export function loadProgress(kv: Kv, studentId: string, plan: WeekPlan = ACTIVE_PLAN): Progress {
-  const saved = kv.get<Progress>(`progress:${studentId}`);
-  if (saved?.planId === 'sample-2026.11.0') {
-    const prologueDone = saved.completedWeeks.includes(0);
-    return {
-      ...fitProgress(plan, null),
-      weekIndex: prologueDone ? 1 : 0,
-      completedWeeks: prologueDone ? [0] : [],
-    };
-  }
-  return fitProgress(plan, saved);
+  return fitProgress(plan, kv.get<Progress>(`progress:${studentId}`));
 }
 
 export function saveProgress(kv: Kv, studentId: string, progress: Progress): void {

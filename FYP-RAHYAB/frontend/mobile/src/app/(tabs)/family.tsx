@@ -13,14 +13,15 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { Header } from '@/components/Header';
+import { Columns } from '@/components/Columns';
+import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { joinList } from '@/i18n/joinList';
 import { STREAMS } from '@/library/data';
 import { pathName } from '@/library/library';
 import { describeLinks, previewOf, type LinkView, type NewLink, type ShareProblem, type ShareResult } from '@/share/share';
-import { createLink, listLinks, loadLatestResult, turnOffLink } from '@/share/shareApi';
+import { createLink, listLinks, loadLatestResult, removeEndedLinks, turnOffLink } from '@/share/shareApi';
 import { useAppState } from '@/state/AppState';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -136,27 +137,53 @@ export default function FamilyScreen() {
     ]);
   };
 
+  const removeEnded = () => {
+    Alert.alert(t('family.removeEndedTitle'), t('family.removeEndedBody'), [
+      { text: t('family.confirmKeep'), style: 'cancel' },
+      {
+        text: t('family.removeEnded'),
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            try {
+              const r = await removeEndedLinks();
+              if (!r.ok) setNotice(r.problem);
+              else await refreshLinks();
+            } catch {
+              setNotice('error');
+            }
+          })();
+        },
+      },
+    ]);
+  };
+
   return (
-    <Screen edges={['top']}>
-      <Header title={t('family.title')} help={t('family.help')} />
+    <Screen edges={['top']} wide>
+      <AppText variant="displayL" accessibilityRole="header">
+        {t('family.title')}
+      </AppText>
+      <AppText color="muted">{t('family.help')}</AppText>
       {load.kind === 'loading' ? <AppText color="muted">{t('family.loading')}</AppText> : null}
       {load.kind === 'problem' ? <ProblemView problem={load.problem} onRetry={retry} /> : null}
       {load.kind === 'ready' ? (
-        <>
-          <AppText color="muted">{t('family.lead')}</AppText>
-          <Preview result={load.result} />
-          {notice ? <Notice text={t(`family.problem.${notice}`)} /> : null}
-          <Button
-            label={busy ? t('family.making') : t('family.make')}
-            accessibilityHint={t('family.makeHint')}
-            disabled={busy}
-            onPress={() => void make(load.result.id)}
-          />
-          {fresh ? (
-            <FreshLink link={fresh} copied={copied} onCopy={() => void copy(fresh.url)} onSend={() => send(fresh.url)} />
-          ) : null}
-          <Links links={load.links} onTurnOff={turnOff} />
-        </>
+        <Columns max={2}>
+          <>
+            <AppText color="muted">{t('family.lead')}</AppText>
+            <Preview result={load.result} />
+            {notice ? <Notice text={t(`family.problem.${notice}`)} /> : null}
+            <Button
+              label={busy ? t('family.making') : t('family.make')}
+              accessibilityHint={t('family.makeHint')}
+              disabled={busy}
+              onPress={() => void make(load.result.id)}
+            />
+            {fresh ? (
+              <FreshLink link={fresh} copied={copied} onCopy={() => void copy(fresh.url)} onSend={() => send(fresh.url)} />
+            ) : null}
+          </>
+          <Links links={load.links} onTurnOff={turnOff} onRemoveEnded={removeEnded} />
+        </Columns>
       ) : null}
     </Screen>
   );
@@ -164,18 +191,27 @@ export default function FamilyScreen() {
 
 function ProblemView({ problem, onRetry }: { problem: ShareProblem; onRetry: () => void }) {
   const { t } = useTranslation();
-  return (
-    <View style={styles.column}>
-      <AppText variant="title" accessibilityRole="header">
-        {t(`family.problem.${problem}`)}
-      </AppText>
-      {problem === 'consent' ? <Button label={t('family.consentAction')} onPress={() => router.push('/consent')} /> : null}
-      {problem === 'no_result' ? <Button label={t('family.playAction')} onPress={() => router.navigate('/home')} /> : null}
-      {problem === 'offline' || problem === 'error' || problem === 'rate_limited' ? (
-        <Button label={t('family.retry')} onPress={onRetry} />
-      ) : null}
-    </View>
-  );
+  const text = t(`family.problem.${problem}`);
+  if (problem === 'no_result') {
+    return (
+      <EmptyState
+        title={t('family.emptyTitle.no_result')}
+        body={text}
+        action={{ label: t('family.playAction'), onPress: () => router.navigate('/home') }}
+      />
+    );
+  }
+  if (problem === 'consent') {
+    return (
+      <EmptyState
+        title={t('family.emptyTitle.consent')}
+        body={text}
+        action={{ label: t('family.consentAction'), onPress: () => router.push('/consent') }}
+      />
+    );
+  }
+  const canRetry = problem === 'offline' || problem === 'error' || problem === 'rate_limited';
+  return <EmptyState title={text} action={canRetry ? { label: t('family.retry'), onPress: onRetry } : undefined} />;
 }
 
 /** A path's name as the parent page shows it (streams.json), so both say the same (TC-SHARE-13). */
@@ -249,7 +285,15 @@ function FreshLink({
   );
 }
 
-function Links({ links, onTurnOff }: { links: LinkView[]; onTurnOff: (link: LinkView) => void }) {
+function Links({
+  links,
+  onTurnOff,
+  onRemoveEnded,
+}: {
+  links: LinkView[];
+  onTurnOff: (link: LinkView) => void;
+  onRemoveEnded: () => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
@@ -281,6 +325,14 @@ function Links({ links, onTurnOff }: { links: LinkView[]; onTurnOff: (link: Link
           </View>
         );
       })}
+      {links.some((l) => l.status !== 'active') ? (
+        <Button
+          kind="text"
+          label={t('family.removeEnded')}
+          accessibilityHint={t('family.removeEndedHint')}
+          onPress={onRemoveEnded}
+        />
+      ) : null}
     </View>
   );
 }

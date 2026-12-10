@@ -10,9 +10,6 @@ Every result made with this scorer is marked provisional. It reads the same inpu
 (the choices), so swapping it later changes no caller. Coverage follows pairs.json: every pair should be
 seen at least `each_pair_min` times.
 
-The integrated games also provide their native 0-100 RIASEC profiles. `score_profiles` combines those
-continuous scores directly; it never converts them into synthetic forced choices.
-
 Repeated-pair agreement (FR-43): the game shows every pair twice (sides swapped). For each pair answered
 more than once, agreement counts how many of the later answers match that pair's most common answer:
 sum(max(a, b) - 1) / sum(n - 1) over those pairs. A consistent player is near 1; someone tapping at random
@@ -22,16 +19,15 @@ is near 0.5. With fewer than MIN_REPEATED_PAIRS repeated pairs it is None (not e
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from statistics import NormalDist, pstdev
+from statistics import NormalDist
 
 RIASEC = ("R", "I", "A", "S", "E", "C")
 PAIRS = tuple(f"{a}-{b}" for i, a in enumerate(RIASEC) for b in RIASEC[i + 1 :])  # the 15 pairs, R-I first
 EACH_PAIR_MIN = 2  # pairs.json coverage_targets.each_pair_min
 MIN_REPEATED_PAIRS = 8  # scoring.json confidence.interim_rules.min_repeated_pairs
 MODEL_ID = "m1-counts-2026.11.0"
-PROFILE_MODEL_ID = "m1-game-profiles-2026.11.0"
 _NORMAL = NormalDist()
 
 
@@ -94,36 +90,3 @@ def score(choices: Iterable[Choice]) -> InterestScores:
         same = sum(max(picked_in_pair[p].values()) - 1 for p in repeated)
         agreement = same / sum(per_pair[p] - 1 for p in repeated)
     return InterestScores(theta, se, seen, coverage, counted, wins, len(repeated), agreement)
-
-
-def score_profiles(profiles: Mapping[str, Mapping[str, float]]) -> InterestScores:
-    """Combine the completed games' native 0-100 RIASEC profiles without making pair choices."""
-    if len(profiles) < 2:
-        raise ValueError("Both source-game profiles are required")
-    theta_by_source: dict[str, dict[str, float]] = {}
-    for source, profile in profiles.items():
-        if set(profile) != set(RIASEC):
-            raise ValueError(f"{source} must provide all six RIASEC scores")
-        theta_by_source[source] = {}
-        for trait in RIASEC:
-            score = profile[trait]
-            if (
-                isinstance(score, bool)
-                or not isinstance(score, int | float)
-                or not 0 <= score <= 100
-                or not math.isfinite(score)
-            ):
-                raise ValueError(f"{source} has an invalid {trait} score")
-            probability = min(0.999, max(0.001, score / 100.0))
-            theta_by_source[source][trait] = _NORMAL.inv_cdf(probability)
-
-    sources = tuple(theta_by_source.values())
-    theta: dict[str, float] = {}
-    se: dict[str, float] = {}
-    for trait in RIASEC:
-        profile_score = sum(source[trait] for source in sources) / len(sources)
-        theta[trait] = _NORMAL.inv_cdf(min(0.999, max(0.001, profile_score / 100.0)))
-        # Source-to-source spread is descriptive only; this profile model is always provisional.
-        se[trait] = pstdev(source[trait] for source in sources) / math.sqrt(len(sources))
-    empty = dict.fromkeys(RIASEC, 0)
-    return InterestScores(theta, se, empty.copy(), 1.0, 0, empty.copy())

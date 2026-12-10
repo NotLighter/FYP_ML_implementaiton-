@@ -1,14 +1,15 @@
 /// <reference types="node" />
-// Run with `pnpm test`. The week loop (FR-13-15, FR-52), game plan, and week_complete contract.
+// Run with `pnpm test`. The week loop (FR-13-15, FR-52), the sample plan, and week_complete (contract 1.1.0, now 2.0.0).
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { CONTRACT_VERSION, type GameModule } from './contract.ts';
 import { eventProblems } from './rules.ts';
 import { MemorySink, MemoryStore, createRun } from './run.ts';
-import { GAME_PLAN } from './gamePlan.ts';
-import { loadProgress } from './progress.ts';
+import { SAMPLE_PLAN } from './samplePlan.ts';
 import {
+  weekRows,
   advance,
   currentStep,
   fitProgress,
@@ -58,14 +59,13 @@ test('the loop walks every step in order and finishes each week once', () => {
   assert.equal(advance(PLAN, progress).allDone, true);
 });
 
-test('results open after both scored game campaigns; the practice prologue does not count', () => {
-  let p = startProgress(GAME_PLAN);
-  p = advance(GAME_PLAN, p).progress; // prologue
-  p = advance(GAME_PLAN, p).progress; // Valley Explorer
-  assert.equal(scoredWeeksDone(GAME_PLAN, p), 1);
-  assert.equal(resultsUnlocked(GAME_PLAN, p), false);
-  p = advance(GAME_PLAN, p).progress;
-  assert.equal(resultsUnlocked(GAME_PLAN, p), true);
+test('results open only after four scored weeks; the practice prologue does not count', () => {
+  let p = startProgress(PLAN);
+  for (let i = 0; i < 1 + 2 * 3; i++) p = advance(PLAN, p).progress; // prologue + weeks 1-3
+  assert.equal(scoredWeeksDone(PLAN, p), 3);
+  assert.equal(resultsUnlocked(PLAN, p), false);
+  p = advance(PLAN, advance(PLAN, p).progress).progress;
+  assert.equal(resultsUnlocked(PLAN, p), true);
 });
 
 test('saved progress resumes at the same step, and survives a changed plan', () => {
@@ -94,34 +94,21 @@ test('plan mistakes are named', () => {
   }
 });
 
-test('the game plan replaces dummy scored data while preserving the original practice prologue', () => {
-  assert.deepEqual(planProblems(GAME_PLAN, new Set(['ink-story', 'valley-explorer', 'apna-mela'])), []);
-  assert.deepEqual(GAME_PLAN.weeks[0], {
-    week: 0,
-    practice: true,
-    steps: [{ id: 'w0s1', module: 'ink-story', params: { story: 'sample', knot: 'prologue' } }],
-  });
-  assert.deepEqual(
-    GAME_PLAN.weeks.slice(1).map((week) => [week.week, week.steps[0].module]),
-    [[1, 'valley-explorer'], [2, 'apna-mela']],
+test('the sample plan follows the pairs.json target schedule exactly', () => {
+  const url = new URL('../../../../design/game/frameworks/pairs.json', import.meta.url);
+  const schedule = JSON.parse(readFileSync(url, 'utf8')).target_schedule as {
+    week: number; slot: number; left: string; right: string;
+  }[];
+  const scored = SAMPLE_PLAN.weeks.filter((w) => !w.practice).flatMap((w) =>
+    w.steps.map((s) => ({ week: w.week, id: s.id, left: s.params?.left, right: s.params?.right })),
   );
-});
-
-test('migrating the old sample plan keeps prologue completion but not dummy scored weeks', () => {
-  const saved: Progress = {
-    planId: 'sample-2026.11.0',
-    weekIndex: 4,
-    stepIndex: 7,
-    completedWeeks: [0, 1, 2, 3, 4],
-  };
-  const kv = { get: <T,>() => saved as T, set: () => undefined };
-  const p = loadProgress(kv, 'student');
-  assert.deepEqual(p, {
-    planId: GAME_PLAN.id,
-    weekIndex: 1,
-    stepIndex: 0,
-    completedWeeks: [0],
-  });
+  assert.deepEqual(
+    scored,
+    schedule.map((s) => ({ week: s.week, id: `w${s.week}s${s.slot}`, left: s.left, right: s.right })),
+  );
+  assert.deepEqual(planProblems(SAMPLE_PLAN, new Set(['sample-pick-one', 'ink-story'])), []);
+  assert.equal(SAMPLE_PLAN.weeks[0].steps[0].module, 'ink-story'); // the prologue is the sample Ink story
+  assert.equal(SAMPLE_PLAN.weeks[0].practice, true);
 });
 
 const module: GameModule = {
@@ -161,4 +148,19 @@ test('each step keeps its own saved progress', () => {
   a.host.save({ seen: 1 });
   assert.deepEqual(newRun(new MemorySink(), store, 'w1s1').saved, { seen: 1 });
   assert.equal(newRun(new MemorySink(), store, 'w1s2').saved, null);
+});
+
+test("TC-GAME-12 Home lists this week's games: done, next and later; after the last week all are done", () => {
+  let p = startProgress(SAMPLE_PLAN);
+  const first = weekRows(SAMPLE_PLAN, p);
+  assert.ok(first);
+  assert.deepEqual(first.rows.map((r) => r.state), ['next', ...first.rows.slice(1).map(() => 'later')]);
+  p = advance(SAMPLE_PLAN, p).progress;
+  const again = weekRows(SAMPLE_PLAN, p);
+  if (again && again.week === first.week) assert.equal(again.rows[0].state, 'done');
+  while (currentStep(SAMPLE_PLAN, p)) p = advance(SAMPLE_PLAN, p).progress;
+  const end = weekRows(SAMPLE_PLAN, p);
+  assert.ok(end);
+  assert.equal(end.week.week, SAMPLE_PLAN.weeks[SAMPLE_PLAN.weeks.length - 1].week);
+  assert.ok(end.rows.every((r) => r.state === 'done'));
 });

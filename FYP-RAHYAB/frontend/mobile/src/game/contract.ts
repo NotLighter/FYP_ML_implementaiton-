@@ -16,7 +16,12 @@ import type { ComponentType } from 'react';
 
 // 1.1.0: step params in the context; week_complete is the host's.
 // 2.0.0 (16 Nov 2026): English only (ADR-0016): no locale or rtl in the context; title is one string.
-export const CONTRACT_VERSION = '2.0.0';
+// 2.1.0 (28 Nov 2026): full-screen games. GameContext.scope (a module's own local-storage prefix),
+// GameModule.immersive (the module fills the screen) and GameResult.leave (the student left on purpose).
+// All three are optional, so modules written for 2.0.0 still work unchanged.
+// 2.2.0 (6 Dec 2026): the app's accessibility settings in the context (FR-97: haptics, sound, textScale,
+// highContrast), all optional, so a game follows what the student set once under You.
+export const CONTRACT_VERSION = '2.2.0';
 
 /** Event types the server accepts (envelope v3.0.0, docs/api/openapi.yaml `Event`). */
 export const EVENT_TYPES = [
@@ -31,7 +36,6 @@ export const EVENT_TYPES = [
   'plan_committed',
   'scene_start',
   'choice_made',
-  'interest_profile',
   'reaction',
   'value_choice',
   'calibration_tap',
@@ -79,9 +83,21 @@ export interface GameContext {
   a11yMode: boolean;
   /** The phone asks for less motion: skip or shorten animations. */
   reducedMotion: boolean;
+  /** Light vibration on choices (FR-97). Added in 2.2.0, like the three below; missing: the game decides. */
+  haptics?: boolean;
+  /** Sound effects and music. */
+  sound?: boolean;
+  /** The app's text size, 1 to 2 (Android's font size comes on top, together at most 2). */
+  textScale?: number;
+  highContrast?: boolean;
   /** What the week plan asks this step to show (a scene id, a pair, a task level). Module-defined; may be
    * empty. Added in contract 1.1.0. */
   params?: JsonObject;
+  /** An opaque code that is the same for one student on this phone and differs between students. A module
+   * that keeps its own progress in the local database (the full games do) uses it as a key prefix, so
+   * students who share a phone never see each other's place. It is NOT the student's id: never send it,
+   * and never show it. Added in contract 2.1.0; a module may be played without it (the game lab). */
+  scope?: string;
 }
 
 /** One thing that happened in the module. The host turns it into an envelope v3 event. */
@@ -105,6 +121,10 @@ export interface ExperimentalEvent {
 export interface GameResult {
   /** false when the student left early; the host records `quit`. */
   completed: boolean;
+  /** With `completed: false`: the student chose to leave (a pause menu, "save and exit"), so the app goes
+   * back to Home and keeps the place. Without it the app stays on the module's screen, as it does when a
+   * module crashes. Added in contract 2.1.0. */
+  leave?: boolean;
 }
 
 /** What a module may do. Every call is checked; a broken call throws in development builds. */
@@ -134,8 +154,10 @@ export interface GameModule {
   title: string;
   /** The contract version the module was written for. */
   contract: string;
-  /** Full-screen games own orientation and navigation while they run. */
-  fullScreen?: boolean;
+  /** The module fills the whole screen and brings its own layout, pause and exit (the two full games do:
+   * they are drawn for a wide phone). The app then shows no header, step counter or "Take a break" button,
+   * and the module ends itself with host.finish(). Added in contract 2.1.0. */
+  immersive?: boolean;
   Screen: ComponentType<GameModuleProps>;
 }
 

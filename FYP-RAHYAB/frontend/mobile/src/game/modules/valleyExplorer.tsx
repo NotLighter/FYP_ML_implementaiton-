@@ -1,115 +1,102 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+// Valley Explorer (G1) as a game module: a walk through a valley with eight stops (roads, workshops, puzzles
+// and a park day) and a journal. The week plan gives each step how far to play, either
+//   { stopAfterLevel: n }   this many stops finished in all (the valley gate counts as the first), or
+//   { untilReflection: true }  the whole journey, ending with the closing reflection.
+// The game keeps its place after every stop (encrypted, per student), so a later step carries on where the
+// last one stopped.
+//
+// What reaches the result system: the interest choices and the puzzle answers (valleyBridge.ts). The Big Five
+// journal answers stay on the phone and are deleted when the journey ends; the game's own results screen is
+// not used.
 
-import { useAppState } from '@/state/AppState';
-import { getKv } from '@/sync/runtime';
-import { encryptedGameStore } from '@/integrated-games/encryptedStore';
-import {
-  MemoryEventSink,
-  MemoryStore,
-  ValleyExplorer as ValleyExplorerGame,
-  type AssessmentOutput,
-  type RahYaabHostAdapter,
-} from '@/integrated-games/valley/src/valley';
-import { emitInterestProfile } from '../interestProfile.ts';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+
+import { ValleyExplorer, type AssessmentEvent, type RahYaabHostAdapter } from '../valley/index.ts';
+import { valleyToGameEvents } from '../valleyBridge.ts';
+import { gamePrefix, stringStore, type LocalKv } from '../localStore.ts';
 import { CONTRACT_VERSION, type GameModule, type GameModuleProps } from '../contract.ts';
+import { WithLocalKv } from './localKvGate.tsx';
 
-function ValleyExplorerModule({ context, host }: GameModuleProps) {
-  const { session } = useAppState();
-  const studentId = session?.studentId;
-  const consentState = session?.consentState;
-  const [adapter, setAdapter] = useState<RahYaabHostAdapter | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const output = useRef<AssessmentOutput | null>(null);
-  const ended = useRef(false);
-  const error = !studentId
-    ? 'Sign in before starting Valley Explorer.'
-    : !context.practice && consentState !== 'granted'
-      ? 'Please finish the family consent step before playing.'
-      : loadError;
+const STOPS = 9; // the valley gate and the eight stops
 
+function stopAfter(params: GameModuleProps['context']['params']): number | undefined {
+  const n = params?.stopAfterLevel;
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= STOPS ? n : undefined;
+}
+
+function ValleyModule({ context, host }: GameModuleProps) {
+  const finished = useRef(false);
+  const hostRef = useRef(host);
   useEffect(() => {
-    let active = true;
-    if (!studentId || (!context.practice && consentState !== 'granted')) {
-      return () => {
-        active = false;
-      };
-    }
+    hostRef.current = host;
+  }, [host]);
+  const finish = useCallback((completed: boolean) => {
+    if (finished.current) return;
+    finished.current = true;
+    hostRef.current.finish(completed ? { completed: true } : { completed: false, leave: true });
+  }, []);
+  const onEvent = useCallback((e: AssessmentEvent) => {
+    for (const ev of valleyToGameEvents(e)) hostRef.current.emit(ev);
+  }, []);
 
-    const open = async () => {
-      const store = context.practice
-        ? new MemoryStore()
-        : encryptedGameStore(await getKv(), `valley-explorer:${studentId}`);
-      if (!active) return;
-      setAdapter({
-        studentId,
-        consentGranted: context.practice || consentState === 'granted',
-        language: 'en',
-        mode: 'student',
-        storage: store,
-        eventSink: new MemoryEventSink(),
-        onComplete: (result) => {
-          output.current = result;
-        },
-        onExit: () => {
-          if (ended.current) return;
-          ended.current = true;
-          const result = output.current;
-          if (result) {
-            const profile = result.eligible_outputs.riasec;
-            emitInterestProfile(
-              host,
-              'valley-explorer',
-              result.riasec.model_version,
-              profile?.available ?? false,
-              profile?.scores ?? result.riasec.scores,
-            );
-            host.finish({ completed: true });
-          } else {
-            host.finish({ completed: false });
-          }
-        },
-        appVersion: 'rahyaab-mobile',
-      });
-    };
+  const scope = context.scope ?? 'default';
+  const stop = stopAfter(context.params);
+  const untilReflection = context.params?.untilReflection === true;
 
-    void open().catch((cause: unknown) => {
-      if (active) setLoadError(`Valley Explorer could not open: ${String(cause)}`);
-    });
-    return () => {
-      active = false;
-    };
-  }, [consentState, context.practice, host, studentId]);
+  return (
+    <WithLocalKv background="#F4E9D2">
+      {(kv) => (
+        <Inner
+          key={`${scope}:${stop ?? 'all'}`}
+          kv={kv}
+          scope={scope}
+          stop={untilReflection ? undefined : stop}
+          untilReflection={untilReflection}
+          onEvent={onEvent}
+          finish={finish}
+          sound={context.sound}
+          haptics={context.haptics}
+          reducedMotion={context.reducedMotion}
+        />
+      )}
+    </WithLocalKv>
+  );
+}
 
-  if (error) {
-    return (
-      <View style={styles.message}>
-        <Text style={styles.error}>{error}</Text>
-      </View>
-    );
-  }
-  if (!adapter) {
-    return (
-      <View style={styles.message}>
-        <ActivityIndicator size="large" color="#315e50" />
-      </View>
-    );
-  }
-  return <ValleyExplorerGame adapter={adapter} />;
+// The game opens its session when it gets an adapter, so the adapter is built once per mount.
+function Inner(p: {
+  kv: LocalKv; scope: string; stop: number | undefined; untilReflection: boolean;
+  onEvent: (e: AssessmentEvent) => void; finish: (completed: boolean) => void;
+  sound?: boolean; haptics?: boolean; reducedMotion?: boolean;
+}) {
+  const adapter = useMemo<RahYaabHostAdapter>(() => ({
+    studentId: p.scope,
+    consentGranted: true, // the app's own consent screens come first (FR-83)
+    language: 'en',
+    mode: 'student',
+    // The game's copy of its event log stays on the phone; the app takes every event through onEvent.
+    eventSink: { send: async () => undefined },
+    storage: stringStore(p.kv, gamePrefix('valley', p.scope)),
+    onComplete: () => undefined,
+    onExit: () => p.finish(false),
+    onEvent: p.onEvent,
+    stopAfterLevel: p.stop,
+    untilReflection: p.untilReflection,
+    onStepComplete: () => p.finish(true),
+    sound: p.sound,
+    haptics: p.haptics,
+    reducedMotion: p.reducedMotion,
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <ValleyExplorer adapter={adapter} />;
 }
 
 export const valleyExplorer: GameModule = {
   id: 'valley-explorer',
   version: '1.0.0',
-  kind: 'activity',
-  measures: ['interests'],
+  kind: 'scene',
+  measures: ['interests', 'aptitude:PLN', 'aptitude:SPA', 'aptitude:ABS', 'aptitude:LOG'],
   title: 'Valley Explorer',
   contract: CONTRACT_VERSION,
-  fullScreen: true,
-  Screen: ValleyExplorerModule,
+  immersive: true,
+  Screen: ValleyModule,
 };
-
-const styles = StyleSheet.create({
-  message: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  error: { color: '#7c3029', fontSize: 18, textAlign: 'center' },
-});

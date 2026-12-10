@@ -1,8 +1,8 @@
 {
-  "version": "1.4.1",
-  "updated": "2026-11-15",
+  "version": "1.7.0",
+  "updated": "2026-12-06",
   "framework": "Pakistani education paths with RIASEC profiles, ability support and eligibility gates",
-  "status": "RIASEC profiles derived from O*NET 31.0 occupational interest data on 2026-11-11 (tools/onet_profiles.py; occupations per path in path_occupations.json, to be reviewed by the counsellor panel). Gates carry a verification level and source; see verification_policy. Board-specific routes are being verified.",
+  "status": "RIASEC profiles derived from O*NET 31.0 occupational interest data on 2026-11-11 (tools/onet_profiles.py; occupations per path in path_occupations.json, to be reviewed by the counsellor panel). Gates carry a verification level and source; see verification_policy. Board-specific routes are being verified. v1.5.0 (2026-12-03): entry requirements, entry tests (test_info) and the O Level library entry added with sources; see README.",
   "by_class": {
     "8": {
       "decision": "Matric group",
@@ -41,6 +41,61 @@
               "29-1123.00",
               "19-1021.00"
             ]
+          },
+          "requires": [
+            "Pass class 8"
+          ],
+          "subjects_by_board": {
+            "FBISE": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Biology"
+              ],
+              "source_url": "https://www.fbise.edu.pk/Syllabus/SSC-I/Scheme-of-Studies-SSC.PDF",
+              "last_verified": "2026-12-06"
+            },
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Biology"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            },
+            "KPK": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Biology"
+              ],
+              "source_url": "https://www.biseatd.edu.pk/uploads/files/Scheme%20of%20Studies%202025.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "SINDH": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Biology"
+              ],
+              "source_url": "https://dcar.gos.pk/other_notifications/Scheme%20of%20Studies%20Grade%20ECCE-XII%2006%20February%202024%20Re-Notify.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "AJK": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Biology"
+              ],
+              "source_url": "https://www.ajkbise.net/notifications/816162SchemeofStudiesssc.pdf",
+              "last_verified": "2026-12-06"
+            }
           }
         },
         {
@@ -64,7 +119,6 @@
             "ics",
             "general_science"
           ],
-          "gate_note": "Without Biology at Matric, FSc Pre-Medical and medicine are usually closed.",
           "riasec_source": {
             "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
             "onet_version": "31.0",
@@ -76,6 +130,61 @@
               "17-2141.00",
               "15-1242.00"
             ]
+          },
+          "requires": [
+            "Pass class 8"
+          ],
+          "subjects_by_board": {
+            "FBISE": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Computer Science"
+              ],
+              "source_url": "https://www.fbise.edu.pk/Syllabus/SSC-I/Scheme-of-Studies-SSC.PDF",
+              "last_verified": "2026-12-06"
+            },
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Computer Science"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            },
+            "KPK": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Computer Science"
+              ],
+              "source_url": "https://www.biseatd.edu.pk/uploads/files/Scheme%20of%20Studies%202025.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "SINDH": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Computer Science"
+              ],
+              "source_url": "https://dcar.gos.pk/other_notifications/Scheme%20of%20Studies%20Grade%20ECCE-XII%2006%20February%202024%20Re-Notify.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "AJK": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "Computer Education & IT"
+              ],
+              "source_url": "https://www.ajkbise.net/notifications/816162SchemeofStudiesssc.pdf",
+              "last_verified": "2026-12-06"
+            }
           }
         },
         {
@@ -107,6 +216,56 @@
               "21-1021.00",
               "27-3031.00"
             ]
+          },
+          "requires": [
+            "Pass class 8"
+          ],
+          "subjects_by_board": {
+            "FBISE": {
+              "subjects": [
+                "General Mathematics",
+                "General Science",
+                "Two social science subjects"
+              ],
+              "source_url": "https://www.fbise.edu.pk/Syllabus/SSC-I/Scheme-of-Studies-SSC.PDF",
+              "last_verified": "2026-12-06"
+            },
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "General Science",
+                "Two elective subjects (or technical subjects)"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            },
+            "KPK": {
+              "subjects": [
+                "Mathematics",
+                "General Science",
+                "Two elective subjects"
+              ],
+              "source_url": "https://www.biseatd.edu.pk/uploads/files/Scheme%20of%20Studies%202025.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "SINDH": {
+              "subjects": [
+                "General Mathematics",
+                "General Science",
+                "Two elective subjects"
+              ],
+              "source_url": "https://dcar.gos.pk/other_notifications/Scheme%20of%20Studies%20Grade%20ECCE-XII%2006%20February%202024%20Re-Notify.pdf",
+              "last_verified": "2026-12-06"
+            },
+            "AJK": {
+              "subjects": [
+                "General Mathematics",
+                "General Science",
+                "Two elective subjects"
+              ],
+              "source_url": "https://www.ajkbise.net/notifications/816162SchemeofStudiesssc.pdf",
+              "last_verified": "2026-12-06"
+            }
           }
         },
         {
@@ -144,6 +303,355 @@
               "51-4121.00",
               "49-9021.00"
             ]
+          },
+          "requires": [
+            "Pass class 8 at a school that offers it"
+          ],
+          "subjects_by_board": {
+            "FBISE": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry",
+                "A technical subject (such as Electrical Wiring or Computer Hardware)"
+              ],
+              "source_url": "https://www.fbise.edu.pk/Syllabus/SSC-I/Scheme-of-Studies-SSC.PDF",
+              "last_verified": "2026-12-06"
+            }
+          }
+        },
+        {
+          "id": "matric_tech_health",
+          "name": "Matric-Tech (Health Sciences)",
+          "boards": [
+            "PUNJAB"
+          ],
+          "abilities": [
+            "planning",
+            "verbal",
+            "numerical"
+          ],
+          "opens": [
+            "pre_medical",
+            "nursing_diploma_early",
+            "general_science",
+            "pre_engineering"
+          ],
+          "requires": [
+            "Pass class 8 at a Punjab school that offers it"
+          ],
+          "availability": "Punjab board only. It is new, so ask if your school has it.",
+          "verify": true,
+          "gate_note": "Ask your school if Biology (Tech) counts for FSc Pre-Medical.",
+          "subjects_by_board": {
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "Physics (Tech)",
+                "Chemistry (Tech)",
+                "Biology (Tech)",
+                "Health Sciences"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec": {
+            "R": 0.65,
+            "I": 0.55,
+            "A": 0.01,
+            "S": 0.56,
+            "E": 0.12,
+            "C": 0.68
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "29-2061.00",
+              "29-2012.00",
+              "29-2034.00",
+              "29-2052.00",
+              "31-9091.00",
+              "29-2042.00",
+              "29-1141.00"
+            ]
+          }
+        },
+        {
+          "id": "matric_tech_agriculture",
+          "name": "Matric-Tech (Agriculture Sciences)",
+          "boards": [
+            "PUNJAB"
+          ],
+          "abilities": [
+            "planning",
+            "numerical",
+            "spatial"
+          ],
+          "opens": [
+            "pre_medical",
+            "general_science",
+            "pre_engineering",
+            "tech_vocational"
+          ],
+          "requires": [
+            "Pass class 8 at a Punjab school that offers it"
+          ],
+          "availability": "Punjab board only. It is new, so ask if your school has it.",
+          "verify": true,
+          "gate_note": "Ask your school if Biology (Tech) counts for FSc Pre-Medical.",
+          "subjects_by_board": {
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "Physics (Tech)",
+                "Chemistry (Tech)",
+                "Biology (Tech)",
+                "Agriculture Sciences"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec": {
+            "R": 0.85,
+            "I": 0.71,
+            "A": 0.09,
+            "S": 0.17,
+            "E": 0.24,
+            "C": 0.52
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "19-4012.00",
+              "19-1013.00",
+              "11-9013.00",
+              "19-1011.00",
+              "17-2021.00",
+              "19-4013.00",
+              "29-2056.00"
+            ]
+          }
+        },
+        {
+          "id": "matric_tech_fashion",
+          "name": "Matric-Tech (Fashion Designing)",
+          "boards": [
+            "PUNJAB"
+          ],
+          "abilities": [
+            "spatial",
+            "abstract"
+          ],
+          "opens": [
+            "fa_humanities",
+            "icom",
+            "tech_vocational"
+          ],
+          "requires": [
+            "Pass class 8 at a Punjab school that offers it"
+          ],
+          "availability": "Punjab board only. It is new, so ask if your school has it.",
+          "verify": true,
+          "subjects_by_board": {
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "General Science (Tech)",
+                "Computer Science & Entrepreneurship (Tech)",
+                "Communication Skills & Personal Grooming",
+                "Fashion Designing"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec": {
+            "R": 0.59,
+            "I": 0.14,
+            "A": 0.66,
+            "S": 0.18,
+            "E": 0.41,
+            "C": 0.46
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "27-1022.00",
+              "51-6052.00",
+              "51-6092.00",
+              "27-1026.00",
+              "13-1022.00",
+              "27-1024.00"
+            ]
+          }
+        },
+        {
+          "id": "matric_tech_computer",
+          "name": "Matric-Tech (Computer Science)",
+          "boards": [
+            "PUNJAB"
+          ],
+          "abilities": [
+            "logic",
+            "abstract",
+            "numerical"
+          ],
+          "opens": [
+            "ics",
+            "pre_engineering",
+            "general_science",
+            "dae"
+          ],
+          "requires": [
+            "Pass class 8 at a Punjab school that offers it"
+          ],
+          "availability": "Punjab board only. It is new, so ask if your school has it.",
+          "verify": true,
+          "subjects_by_board": {
+            "PUNJAB": {
+              "subjects": [
+                "Mathematics",
+                "Physics (Tech)",
+                "Chemistry (Tech)",
+                "Computer Science & Entrepreneurship (Tech)",
+                "Information & Communication Technology (ICT)"
+              ],
+              "source_url": "https://data.biselahore.com/dt/downloads/notifications/misc/Syllabus_9th%2610th_(2025_27).pdf",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec": {
+            "R": 0.52,
+            "I": 0.7,
+            "A": 0.15,
+            "S": 0.2,
+            "E": 0.2,
+            "C": 0.75
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "15-1252.00",
+              "15-1232.00",
+              "15-1254.00",
+              "15-1231.00",
+              "17-3023.00",
+              "15-1211.00"
+            ]
+          }
+        },
+        {
+          "id": "matric_tech_trade",
+          "name": "Matric-Tech (a trade with General Science)",
+          "boards": [
+            "FBISE",
+            "AJK"
+          ],
+          "abilities": [
+            "spatial",
+            "planning"
+          ],
+          "opens": [
+            "tech_vocational",
+            "dae",
+            "icom",
+            "fa_humanities"
+          ],
+          "requires": [
+            "Pass class 8 at a school that offers it"
+          ],
+          "availability": "Federal and AJK boards, at some schools only. Ask which trades your school has.",
+          "verify": true,
+          "subjects_by_board": {
+            "FBISE": {
+              "subjects": [
+                "General Science",
+                "General Mathematics",
+                "Two subjects of one trade (such as IoT, Electrician, Chef or Graphic Design)"
+              ],
+              "source_url": "https://www.fbise.edu.pk/Syllabus/SSC-I/Scheme-of-Studies-SSC.PDF",
+              "last_verified": "2026-12-06"
+            },
+            "AJK": {
+              "subjects": [
+                "General Science",
+                "General Mathematics",
+                "Two subjects of one trade (such as IoT, Electrician, Chef or Graphic Design)"
+              ],
+              "source_url": "https://www.ajkbise.net/notifications/816162SchemeofStudiesssc.pdf",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "notes": "Next: Inter-Tech, then an associate degree, BS or B-Tech.",
+          "notes_source": {
+            "source_url": "https://fde.gov.pk/wp-content/uploads/2026/04/Prospectus-Matric-Tech-2026-27.pdf",
+            "source_name": "FDE Islamabad, Matric-Tech Program prospectus 2026-27 (FBISE Technical Group)",
+            "last_verified": "2026-12-06"
+          },
+          "riasec": {
+            "R": 0.67,
+            "I": 0.19,
+            "A": 0.28,
+            "S": 0.27,
+            "E": 0.37,
+            "C": 0.55
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "47-2111.00",
+              "47-2152.00",
+              "27-1024.00",
+              "35-1011.00",
+              "39-5012.00",
+              "11-9081.00",
+              "51-6052.00",
+              "15-1232.00"
+            ]
+          }
+        }
+      ],
+      "library_paths": [
+        {
+          "id": "o_level",
+          "name": "O Level (Cambridge)",
+          "requires": [
+            "Pass class 8 at a school that offers Cambridge O Level"
+          ],
+          "opens": [
+            "a_level",
+            "pre_medical",
+            "pre_engineering",
+            "ics",
+            "icom",
+            "fa_humanities",
+            "general_science"
+          ],
+          "subjects_by_board": {
+            "CAMBRIDGE": {
+              "subjects": [
+                "English",
+                "Mathematics",
+                "Urdu",
+                "Islamiyat",
+                "Pakistan Studies",
+                "3 more: Physics, Chemistry, and Biology or Computer Science for the Science group"
+              ],
+              "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+              "last_verified": "2026-12-03"
+            }
+          },
+          "notes": "Cambridge O Level is an international exam for ages 14 to 16, taken instead of Matric. Schools offer subject bundles like the Matric groups: Science with Biology, Science with Computer Science, and Humanities. To use it for admission in Pakistan, you get an IBCC equivalence certificate.",
+          "notes_source": {
+            "source_url": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-o-level/",
+            "last_verified": "2026-12-03"
           }
         }
       ]
@@ -211,7 +719,10 @@
               "17-2112.00",
               "17-2011.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric in a Science group"
+          ]
         },
         {
           "id": "ics",
@@ -240,7 +751,10 @@
               "15-1241.00",
               "15-1254.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric in a Science group"
+          ]
         },
         {
           "id": "icom",
@@ -268,7 +782,10 @@
               "43-3031.00",
               "11-2022.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric in any group"
+          ]
         },
         {
           "id": "fa_humanities",
@@ -295,7 +812,10 @@
               "21-1021.00",
               "27-3041.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric in any group"
+          ]
         },
         {
           "id": "general_science",
@@ -323,7 +843,10 @@
               "19-2041.00",
               "25-2031.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric in a Science group"
+          ]
         },
         {
           "id": "dae",
@@ -350,7 +873,10 @@
               "17-3026.00",
               "15-1231.00"
             ]
-          }
+          },
+          "requires": [
+            "Matric"
+          ]
         },
         {
           "id": "tech_vocational",
@@ -426,6 +952,194 @@
               "29-1215.00",
               "19-3011.00"
             ]
+          },
+          "requires": [
+            "O Level: 8 subjects for IBCC Matric equivalence"
+          ]
+        },
+        {
+          "id": "a_level_medical",
+          "name": "A Level: Biology, Chemistry, Physics",
+          "riasec": {
+            "R": 0.54,
+            "I": 0.78,
+            "A": 0.08,
+            "S": 0.69,
+            "E": 0.2,
+            "C": 0.52
+          },
+          "abilities": [
+            "planning",
+            "verbal",
+            "numerical"
+          ],
+          "requires": [
+            "O Level: 8 subjects for IBCC Matric equivalence"
+          ],
+          "situations": [
+            "o_a_level"
+          ],
+          "notes": "IBCC counts it as FSc Pre-Medical with at least grade E in each subject.",
+          "subjects_by_board": {
+            "CAMBRIDGE": {
+              "subjects": [
+                "Biology",
+                "Chemistry",
+                "Physics"
+              ],
+              "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "29-1215.00",
+              "29-1216.00",
+              "29-1021.00",
+              "29-1051.00",
+              "29-1141.00",
+              "29-1123.00",
+              "29-2011.00"
+            ]
+          }
+        },
+        {
+          "id": "a_level_engineering",
+          "name": "A Level: Mathematics, Physics, Chemistry",
+          "riasec": {
+            "R": 0.83,
+            "I": 0.74,
+            "A": 0.17,
+            "S": 0.06,
+            "E": 0.24,
+            "C": 0.62
+          },
+          "abilities": [
+            "spatial",
+            "numerical",
+            "abstract"
+          ],
+          "requires": [
+            "O Level: 8 subjects for IBCC Matric equivalence"
+          ],
+          "situations": [
+            "o_a_level"
+          ],
+          "notes": "IBCC counts it as FSc Pre-Engineering with at least grade E in each subject.",
+          "subjects_by_board": {
+            "CAMBRIDGE": {
+              "subjects": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "17-2051.00",
+              "17-2141.00",
+              "17-2071.00",
+              "17-2041.00",
+              "17-2112.00",
+              "17-2011.00"
+            ]
+          }
+        },
+        {
+          "id": "a_level_computing",
+          "name": "A Level: Physics, Computer Science, Mathematics",
+          "riasec": {
+            "R": 0.4,
+            "I": 0.75,
+            "A": 0.17,
+            "S": 0.18,
+            "E": 0.28,
+            "C": 0.79
+          },
+          "abilities": [
+            "logic",
+            "abstract",
+            "numerical"
+          ],
+          "requires": [
+            "O Level: 8 subjects for IBCC Matric equivalence"
+          ],
+          "situations": [
+            "o_a_level"
+          ],
+          "notes": "IBCC counts it as ICS with at least grade E in each subject.",
+          "subjects_by_board": {
+            "CAMBRIDGE": {
+              "subjects": [
+                "Physics",
+                "Computer Science",
+                "Mathematics"
+              ],
+              "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "15-1252.00",
+              "15-1211.00",
+              "15-1242.00",
+              "15-1212.00",
+              "15-1241.00",
+              "15-1254.00"
+            ]
+          }
+        },
+        {
+          "id": "a_level_humanities",
+          "name": "A Level: any 3 academic subjects",
+          "riasec": {
+            "R": 0.07,
+            "I": 0.46,
+            "A": 0.51,
+            "S": 0.65,
+            "E": 0.47,
+            "C": 0.48
+          },
+          "abilities": [
+            "verbal"
+          ],
+          "requires": [
+            "O Level: 8 subjects for IBCC Matric equivalence"
+          ],
+          "situations": [
+            "o_a_level"
+          ],
+          "notes": "IBCC counts it as FA with at least grade E in each subject.",
+          "subjects_by_board": {
+            "CAMBRIDGE": {
+              "subjects": [
+                "Any 3 academic subjects"
+              ],
+              "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+              "last_verified": "2026-12-06"
+            }
+          },
+          "riasec_source": {
+            "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
+            "onet_version": "31.0",
+            "onet_codes": [
+              "23-1011.00",
+              "25-2031.00",
+              "27-3043.00",
+              "19-3033.00",
+              "21-1021.00",
+              "27-3041.00"
+            ]
           }
         },
         {
@@ -492,7 +1206,10 @@
               "29-1223.00",
               "29-1218.00"
             ]
-          }
+          },
+          "requires": [
+            "FSc Pre-Medical, or A Level Physics, Chemistry and Biology with IBCC equivalence"
+          ]
         },
         {
           "id": "engineering",
@@ -512,6 +1229,9 @@
           ],
           "tests": [
             "ECAT",
+            "NUST NET",
+            "FAST test",
+            "GIKI test",
             "university tests"
           ],
           "riasec_source": {
@@ -525,7 +1245,10 @@
               "17-2112.00",
               "17-2011.00"
             ]
-          }
+          },
+          "requires": [
+            "FSc Pre-Engineering (ICS for some computer and electronics programmes)"
+          ]
         },
         {
           "id": "computer_science",
@@ -544,7 +1267,12 @@
             "numerical"
           ],
           "tests": [
-            "NTS / university tests"
+            "NAT",
+            "USAT",
+            "NUST NET",
+            "FAST test",
+            "LUMS test",
+            "university tests"
           ],
           "riasec_source": {
             "method": "mean O*NET Occupational Interest (OI) profile of the occupations this path leads to",
@@ -557,7 +1285,10 @@
               "15-1243.00",
               "15-1241.00"
             ]
-          }
+          },
+          "requires": [
+            "Intermediate with Mathematics (Pre-Engineering or ICS; some take Pre-Medical with extra Mathematics)"
+          ]
         },
         {
           "id": "business",
@@ -585,7 +1316,16 @@
               "13-1071.00",
               "11-1021.00"
             ]
-          }
+          },
+          "tests": [
+            "NAT",
+            "USAT",
+            "LUMS test",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "natural_sciences",
@@ -614,7 +1354,15 @@
               "19-1021.00",
               "19-1023.00"
             ]
-          }
+          },
+          "tests": [
+            "NAT",
+            "USAT",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "arts_design",
@@ -642,7 +1390,14 @@
               "27-1011.00",
               "27-1021.00"
             ]
-          }
+          },
+          "tests": [
+            "NCA admission test",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate (FA, FSc, A Level or equivalent)"
+          ]
         },
         {
           "id": "social_sciences",
@@ -670,7 +1425,15 @@
               "21-1021.00",
               "19-3051.00"
             ]
-          }
+          },
+          "tests": [
+            "NAT",
+            "USAT",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "law",
@@ -699,7 +1462,11 @@
               "23-2011.00",
               "23-1022.00"
             ]
-          }
+          },
+          "requires": [
+            "Intermediate in any group",
+            "A pass in the LAT"
+          ]
         },
         {
           "id": "education",
@@ -726,7 +1493,15 @@
               "25-9031.00",
               "25-2058.00"
             ]
-          }
+          },
+          "tests": [
+            "NAT",
+            "USAT",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "media",
@@ -753,7 +1528,15 @@
               "27-2012.00",
               "27-3011.00"
             ]
-          }
+          },
+          "tests": [
+            "NAT",
+            "USAT",
+            "university tests"
+          ],
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "engineering_technology",
@@ -808,7 +1591,7 @@
             "verbal"
           ],
           "tests": [
-            "university or MDCAT-type tests (varies)"
+            "university tests"
           ],
           "verify": true,
           "riasec_source": {
@@ -822,7 +1605,10 @@
               "29-1292.00",
               "29-1122.00"
             ]
-          }
+          },
+          "requires": [
+            "FSc Pre-Medical with Biology"
+          ]
         },
         {
           "id": "pharmacy",
@@ -853,7 +1639,10 @@
               "19-1042.00",
               "19-2031.00"
             ]
-          }
+          },
+          "requires": [
+            "FSc Pre-Medical"
+          ]
         },
         {
           "id": "agriculture_veterinary",
@@ -885,7 +1674,10 @@
               "17-2021.00",
               "11-9013.00"
             ]
-          }
+          },
+          "requires": [
+            "FSc Pre-Medical for DVM"
+          ]
         },
         {
           "id": "accounting_professional",
@@ -903,7 +1695,7 @@
             "logic"
           ],
           "tests": [
-            "professional body entry"
+            "QAT (ICAP)"
           ],
           "verify": true,
           "riasec_source": {
@@ -916,7 +1708,10 @@
               "13-2031.00",
               "11-3031.00"
             ]
-          }
+          },
+          "requires": [
+            "Intermediate or A Level"
+          ]
         },
         {
           "id": "armed_forces",
@@ -935,7 +1730,8 @@
             "verbal"
           ],
           "tests": [
-            "ISSB and service tests"
+            "ISSB",
+            "service tests"
           ],
           "notes": "Age, marks and medical limits apply.",
           "verify": true,
@@ -948,7 +1744,10 @@
               "33-1012.00",
               "53-2011.00"
             ]
-          }
+          },
+          "requires": [
+            "FA or FSc (check the marks and age limits)"
+          ]
         },
         {
           "id": "hospitality_tourism",
@@ -977,7 +1776,10 @@
               "39-6012.00",
               "13-1121.00"
             ]
-          }
+          },
+          "requires": [
+            "Intermediate or A Level (subjects depend on the programme)"
+          ]
         },
         {
           "id": "it_skills",
@@ -1024,6 +1826,7 @@
             "verbal"
           ],
           "tests": [
+            "NCA admission test",
             "portfolio or aptitude tests"
           ],
           "verify": true,
@@ -1038,7 +1841,10 @@
               "27-1012.00",
               "27-1027.00"
             ]
-          }
+          },
+          "requires": [
+            "Intermediate (FA, FSc, A Level or equivalent)"
+          ]
         }
       ]
     }
@@ -1046,15 +1852,18 @@
   "gates": [
     {
       "id": "biology_for_medicine",
-      "rule": "MBBS/BDS need HSSC Pre-Medical (Biology and Chemistry, with Physics) or an IBCC-equivalent qualification. A student without Biology at Matric can change group early in class 9 (board deadlines, see routes) or re-take class 9 in a Biology group; after FSc Pre-Engineering, Biology can be passed as an additional subject (route additional_subject).",
+      "rule": "MBBS and BDS need FSc Pre-Medical (Biology, Chemistry, Physics) or an IBCC equivalent.",
       "applies_to": [
         "pre_medical",
-        "medicine"
+        "medicine",
+        "matric_science_bio",
+        "a_level_medical"
       ],
       "source": "PM&DC statement on the FSc (pre-medical) requirement, The Nation, 24 Oct 2026; regulations: https://pmdc.pk/Documents/law/Admissions%20Regulations-2025.pdf",
       "verification": "reported",
       "last_verified": "2026-11-11",
-      "source_url": "https://www.nation.com.pk/24-Oct-2026/pmdc-clarifies-fsc-requirement-mbbs-bds-programs"
+      "source_url": "https://www.nation.com.pk/24-Oct-2026/pmdc-clarifies-fsc-requirement-mbbs-bds-programs",
+      "source_name": "PM&DC (reported by The Nation)"
     },
     {
       "id": "mbbs_marks",
@@ -1065,7 +1874,8 @@
       "source": "PM&DC statement (The Nation, 24 Oct 2026); MDCAT relaxation: https://www.dawn.com/news/1989922",
       "verification": "reported",
       "last_verified": "2026-11-11",
-      "source_url": "https://www.nation.com.pk/24-Oct-2026/pmdc-clarifies-fsc-requirement-mbbs-bds-programs"
+      "source_url": "https://www.nation.com.pk/24-Oct-2026/pmdc-clarifies-fsc-requirement-mbbs-bds-programs",
+      "source_name": "PM&DC (reported by The Nation)"
     },
     {
       "id": "engineering_marks",
@@ -1076,7 +1886,8 @@
       "source": "PEC Regulations for Engineering Education in Pakistan (Gazette 20 Nov 1985, amended to 17 Dec 2021, SRO 1606(I)/2021), admission requirements (a)(i) and (b)",
       "verification": "primary",
       "last_verified": "2026-11-11",
-      "source_url": "https://www.pec.org.pk/wp-content/uploads/2022/11/REGULATIONS-FOR-ENGG-EDU.pdf"
+      "source_url": "https://www.pec.org.pk/wp-content/uploads/2022/11/REGULATIONS-FOR-ENGG-EDU.pdf",
+      "source_name": "PEC"
     },
     {
       "id": "ics_to_engineering",
@@ -1088,7 +1899,8 @@
       "source": "PEC Regulations (amended to 17 Dec 2021), admission requirement (a)(i). Corrects v1.2.0, which said 'all engineering programmes' from a news site",
       "verification": "primary",
       "last_verified": "2026-11-11",
-      "source_url": "https://www.pec.org.pk/wp-content/uploads/2022/11/REGULATIONS-FOR-ENGG-EDU.pdf"
+      "source_url": "https://www.pec.org.pk/wp-content/uploads/2022/11/REGULATIONS-FOR-ENGG-EDU.pdf",
+      "source_name": "PEC"
     },
     {
       "id": "premed_to_engineering",
@@ -1100,18 +1912,26 @@
       "source": "PEC Governing Body, 49th meeting (28 Jun 2024), letter to HEC of 11 Jul 2024, as reported by ProPakistani. Corrects v1.2.0 ('with Additional Mathematics')",
       "verification": "reported",
       "last_verified": "2026-11-11",
-      "source_url": "https://propakistani.pk/2024/07/15/pre-medical-students-can-now-enroll-in-engineering-degrees/"
+      "source_url": "https://propakistani.pk/2024/07/15/pre-medical-students-can-now-enroll-in-engineering-degrees/",
+      "source_name": "PEC (reported by ProPakistani)"
     },
     {
       "id": "a_level_equivalence",
-      "rule": "A Level students need IBCC equivalence certificates (O Level and A Level) before applying; medical routes need Biology. The equivalent percentage is computed by IBCC's formula.",
+      "rule": "For Intermediate equivalence, IBCC asks for 3 A Level subjects with at least grade E, on top of the 8 O Levels: Physics, Chemistry and Biology for Pre-Medical; Physics, Chemistry and Mathematics for Pre-Engineering; Physics, Computer Science and Mathematics for Computer Science; any 3 academic subjects for Humanities. Medical colleges accept A Level through this IBCC equivalence (PM&DC).",
       "applies_to": [
-        "medicine"
+        "medicine",
+        "a_level",
+        "engineering",
+        "a_level_medical",
+        "a_level_engineering",
+        "a_level_computing",
+        "a_level_humanities"
       ],
-      "source": "IBCC formula and thresholds not yet confirmed from ibcc.edu.pk; v1.2.0 cited a college page (RMI)",
-      "verification": "unverified",
-      "last_verified": "2026-11-11",
-      "source_url": null
+      "source": "IBCC, Requirements for equivalence: British system (HSSC, exams taken in Pakistan); PM&DC rule as in biology_for_medicine. Replaces v1.2.0's college page (RMI)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/",
+      "source_name": "IBCC"
     },
     {
       "id": "dae_to_engineering",
@@ -1124,9 +1944,455 @@
       "verification": "primary",
       "last_verified": "2026-11-11",
       "source_url": "https://www.pec.org.pk/wp-content/uploads/2022/11/REGULATIONS-FOR-ENGG-EDU.pdf",
-      "source": "PEC Regulations (amended to 17 Dec 2021), admission requirement (c)(i)"
+      "source": "PEC Regulations (amended to 17 Dec 2021), admission requirement (c)(i)",
+      "source_name": "PEC"
+    },
+    {
+      "id": "o_level_matric_equivalence",
+      "rule": "To count as Matric in Pakistan, IBCC asks for 8 O Level subjects passed with at least grade E: English, Mathematics, Urdu, Islamiyat and Pakistan Studies, and 3 more. Students who study abroad need 5 (English, Mathematics and 3 more) and do not need Urdu, Islamiyat or Pakistan Studies.",
+      "applies_to": [
+        "o_level",
+        "a_level"
+      ],
+      "source_name": "IBCC",
+      "source": "IBCC, Requirements for equivalence: British system (exams taken in Pakistan / overseas); Rules for equivalence, point 10 (https://ibcc.edu.pk/equivalence-intro/rules-for-equivalence/)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/"
+    },
+    {
+      "id": "o_level_science_group",
+      "rule": "For the Science group, IBCC asks for Physics and Chemistry, and Biology or Computer Science (or IT or ICT). Biology is needed to study medicine. Without these subjects, O Level counts as the Arts group.",
+      "applies_to": [
+        "o_level"
+      ],
+      "source_name": "IBCC",
+      "source": "IBCC, Requirements for equivalence: British system, SSC Science group",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://ibcc.edu.pk/equivalence-intro/british-system/"
+    },
+    {
+      "id": "ibcc_grade_marks",
+      "rule": "IBCC turns O and A Level grades into marks: A* above 90 (from the 2021 exams on), A 85, B 75, C 65, D 55, E 45. Grades F and G do not count.",
+      "applies_to": [
+        "o_level",
+        "a_level"
+      ],
+      "source_name": "IBCC",
+      "source": "IBCC, Conversion for equivalence (grade-to-marks table)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://ibcc.edu.pk/conversion-for-equivalence/"
+    },
+    {
+      "id": "uet_engineering_marks",
+      "rule": "UET Lahore (Fall 2026): engineering, architecture and computer engineering need at least 60% in Intermediate. ECAT has no pass mark; the merit uses Intermediate Part-I marks and the ECAT score.",
+      "applies_to": [
+        "engineering"
+      ],
+      "source_name": "UET Lahore",
+      "source": "UET Lahore admission FAQ (ECAT 2026, Fall 2026 admissions)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://admission.uet.edu.pk/faqs",
+      "session": "Fall 2026"
+    },
+    {
+      "id": "nust_marks",
+      "rule": "NUST (2026): at least 60% in both Matric and Intermediate. Engineering takes Pre-Engineering, ICS, or Pre-Medical with extra Mathematics. Some seats use SAT or ACT scores instead of the NET.",
+      "applies_to": [
+        "engineering",
+        "computer_science"
+      ],
+      "source_name": "NUST",
+      "source": "NUST, Eligibility criteria for UG programmes; Applying on the basis of SAT (ACT/SAT score deadline 25 Jul 2026)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://nust.edu.pk/admissions/undergraduates/eligibility-criteria-for-ug-programmes/",
+      "session": "2026"
+    },
+    {
+      "id": "fast_marks",
+      "rule": "FAST-NUCES (2026): BS Computer Science needs 60% in Matric and 50% in Intermediate. BS Engineering needs 60% in both. For engineering you pick one test: FAST's own, the SAT, or NTS NAT-IE.",
+      "applies_to": [
+        "computer_science",
+        "engineering"
+      ],
+      "source_name": "FAST-NUCES",
+      "source": "FAST-NUCES Eligibility Criteria page, last updated 10 Aug 2026",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://nu.edu.pk/Admissions/EligibilityCriteria",
+      "session": "2026"
+    },
+    {
+      "id": "giki_marks",
+      "rule": "GIKI (Admissions 2026): engineering and computing need at least 60% in Mathematics, in Physics and overall in Intermediate, and GIKI's own admission test.",
+      "applies_to": [
+        "engineering",
+        "computer_science"
+      ],
+      "source_name": "GIKI",
+      "source": "GIKI, Admissions 2026: undergraduate eligibility criteria",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://giki.edu.pk/admissions/admissions-undergraduates/eligibility-criteria/",
+      "session": "2026"
+    },
+    {
+      "id": "bs_admission_marks",
+      "rule": "HEC's Undergraduate Education Policy (version 1.1, from Fall 2023) does not set one minimum mark for starting a BS. Each university sets its own, so check its admission page.",
+      "applies_to": [
+        "business",
+        "natural_sciences",
+        "social_sciences",
+        "education",
+        "media",
+        "computer_science",
+        "hospitality_tourism"
+      ],
+      "source_name": "HEC",
+      "source": "HEC Undergraduate Education Policy V1.1 (effective Fall 2023), full text read on 2026-12-03: its marks rules cover only entry to the fifth semester (section VI); no first-year minimum was found. A Dawn report (https://www.dawn.com/news/1655399) mentions 45% for associate degrees and 50% for BS, but not in this policy text",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://www.hec.gov.pk/english/policies/Pages/UGEP.aspx"
+    },
+    {
+      "id": "bsn_marks",
+      "rule": "PNMC: BS Nursing (Generic, 4 years) needs FSc Pre-Medical or equivalent with at least 50%, having studied Biology. Age 14 to 35.",
+      "applies_to": [
+        "nursing_allied"
+      ],
+      "source_name": "PNMC",
+      "source": "Pakistan Nursing and Midwifery Council, Admission criteria (degree programmes)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://pnmc.gov.pk/admission-criteria/"
+    },
+    {
+      "id": "allied_health_marks",
+      "rule": "Marks needed for DPT and other allied health degrees.",
+      "applies_to": [
+        "nursing_allied"
+      ],
+      "check_with": "the university",
+      "source": "The Allied Health Professionals Council site (ahpc.gov.pk) did not load on 2026-12-03; no official rule read",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "nursing_after_matric",
+      "rule": "Which nursing and midwifery courses still take students straight after Matric.",
+      "applies_to": [
+        "nursing_diploma_early"
+      ],
+      "check_with": "PNMC (pnmc.gov.pk) and the nursing school",
+      "source": "PNMC lists diploma programmes, but the current Matric-level entry was not confirmed on 2026-12-03",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "pharmd_marks",
+      "rule": "Pharm-D needs FSc Pre-Medical. Punjab University and UVAS (2026) ask for at least 60%.",
+      "applies_to": [
+        "pharmacy"
+      ],
+      "source_name": "Punjab University, UVAS",
+      "source": "PU Pharm.D (Morning) programme page; UVAS UG Admissions 2026 eligibility (https://www.uvas.edu.pk/Admissions/undergraduate/eligibility/index.htm). The Pharmacy Council of Pakistan site did not load on 2026-12-03",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://pu.edu.pk/program/show/3801/Pharm.D-Morning.html"
+    },
+    {
+      "id": "dvm_marks",
+      "rule": "UVAS Lahore (2026): DVM needs at least 60% in FSc Pre-Medical. The merit uses Matric (or O Level) and FSc marks.",
+      "applies_to": [
+        "agriculture_veterinary"
+      ],
+      "source_name": "UVAS",
+      "source": "UVAS UG Admissions 2026, eligibility and admission guidelines",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://www.uvas.edu.pk/Admissions/undergraduate/eligibility/index.htm",
+      "session": "2026"
+    },
+    {
+      "id": "ca_entry",
+      "rule": "ICAP: with 60% or more in Intermediate (or 3 A Levels at 60% equivalence) you can register for CA. With 50% to 59%, you first pass ICAP's Qualifying Assessment Test (QAT).",
+      "applies_to": [
+        "accounting_professional",
+        "icom"
+      ],
+      "source_name": "ICAP",
+      "source": "ICAP, Entry routes: Full-Time Scheme",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://icap.org.pk/learn-about-ca/entry-routes/full-time-scheme/"
+    },
+    {
+      "id": "llb_lat",
+      "rule": "To study an LLB at a university recognised by HEC or the Pakistan Bar Council, you must pass HEC's Law Admission Test (LAT): at least 50 out of 100 (2026).",
+      "applies_to": [
+        "law"
+      ],
+      "source_name": "HEC (reported by ProPakistani)",
+      "source": "ProPakistani, 28 Mar 2026 and 7 Oct 2026 (HEC/ETC LAT notices). HEC's ETC FAQ lists the LAT (https://www.hec.gov.pk/english/services/students/etc/Pages/FAQ's.aspx); LUMS law school also asks for it (https://admission.lums.edu.pk/admission-faqs)",
+      "verification": "reported",
+      "last_verified": "2026-12-03",
+      "source_url": "https://propakistani.pk/2026/03/28/hec-announces-final-law-admission-test-schedule-for-2026/"
+    },
+    {
+      "id": "issb_selection",
+      "rule": "Officers for the Army, Navy and Air Force are chosen through the Inter Services Selection Board (ISSB), a four-day process.",
+      "applies_to": [
+        "armed_forces"
+      ],
+      "source_name": "ISSB",
+      "source": "ISSB official site",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://issb.gov.pk/"
+    },
+    {
+      "id": "forces_marks_age",
+      "rule": "The marks, age and medical limits for each entry, such as the PMA Long Course.",
+      "applies_to": [
+        "armed_forces"
+      ],
+      "check_with": "the official recruiting sites (joinpakarmy.gov.pk, joinpaf.gov.pk, joinpaknavy.gov.pk)",
+      "source": "joinpakarmy.gov.pk and joinpaf.gov.pk did not load on 2026-12-03 (certificate error); third-party copies of old adverts are not accepted",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "nca_admission",
+      "rule": "National College of Arts: Intermediate (FA, FSc, A Level or equivalent) with at least 45%, and NCA's drawing and aptitude tests. Architecture adds a mathematics exam.",
+      "applies_to": [
+        "fine_arts_fashion",
+        "arts_design"
+      ],
+      "source_name": "NCA",
+      "source": "NCA, Admission policy and procedures (page mentions the 2027 fee structure)",
+      "verification": "primary",
+      "last_verified": "2026-12-03",
+      "source_url": "https://www.nca.edu.pk/college?name=admission-policy-procedures"
+    },
+    {
+      "id": "intermediate_group_entry",
+      "rule": "Which Matric groups each college takes for FSc, ICS, I.Com and FA, and the marks it asks for.",
+      "applies_to": [
+        "pre_medical",
+        "pre_engineering",
+        "ics",
+        "general_science",
+        "icom",
+        "fa_humanities",
+        "matric_humanities",
+        "matric_tech_health",
+        "matric_tech_agriculture",
+        "matric_tech_fashion",
+        "matric_tech_computer",
+        "matric_tech_trade"
+      ],
+      "check_with": "the college or your board",
+      "source": "Set by colleges and boards; no board-wide rule read on 2026-12-03",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "dae_admission",
+      "rule": "Which Matric group and marks each DAE technology needs.",
+      "applies_to": [
+        "dae",
+        "matric_technical"
+      ],
+      "check_with": "your province's technical board (PBTE, KPBTE or SBTE)",
+      "source": "pbte.edu.pk shows no admission rule on its home page and /admission returned 404 on 2026-12-03",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "btech_admission",
+      "rule": "The marks each university asks for B.Tech and BS Engineering Technology.",
+      "applies_to": [
+        "engineering_technology"
+      ],
+      "check_with": "the university or the National Technology Council",
+      "source": "ntc.org.pk did not load on 2026-12-03; university pages differ (50% to 60%)",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
+    },
+    {
+      "id": "skills_course_entry",
+      "rule": "The entry rules for each trade or IT course.",
+      "applies_to": [
+        "tech_vocational",
+        "it_skills"
+      ],
+      "check_with": "TEVTA, NAVTTC or the institute",
+      "source": "Set per course; no official rule read",
+      "verification": "unverified",
+      "last_verified": "2026-12-03",
+      "source_url": null
     }
   ],
+  "test_info": {
+    "description": "One short explanation per entry-test name used in a path's `tests` list (the key is the exact name). Same honesty rules as gates: an unverified entry names who to check with.",
+    "items": {
+      "MDCAT": {
+        "full_name": "Medical & Dental Colleges Admission Test",
+        "run_by": "PM&DC, through five universities (UHS Lahore, Sukkur IBA, KMU Peshawar, BUMHS Quetta, SZABMU Islamabad)",
+        "for": "MBBS and BDS. In 2026 it was one paper test of 180 questions (Biology, Chemistry, Physics, English, logical reasoning) on 16 August.",
+        "source_name": "PM&DC",
+        "source_url": "https://pmdc.pk/Documents/Others/Public%20Notice%20Regarding%20Opening%20of%20Online%20Registration%20Portal%20for%20MDCAT-2026.pdf",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "ECAT": {
+        "run_by": "UET Lahore",
+        "for": "Engineering at UET Lahore. It has no pass mark; your place depends on the merit.",
+        "source_name": "UET Lahore",
+        "source_url": "https://admission.uet.edu.pk/faqs",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "NUST NET": {
+        "run_by": "NUST",
+        "for": "Engineering, computing and other NUST programmes. Some seats use SAT or ACT scores instead.",
+        "source_name": "NUST",
+        "source_url": "https://nust.edu.pk/admissions/undergraduates/applying-on-the-basis-of-scholastic-aptitude-test-sat/",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "FAST test": {
+        "run_by": "FAST-NUCES",
+        "for": "FAST computing and engineering programmes. Engineering students may use the SAT or NTS NAT-IE instead.",
+        "source_name": "FAST-NUCES",
+        "source_url": "https://nu.edu.pk/Admissions/EligibilityCriteria",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "GIKI test": {
+        "run_by": "GIKI",
+        "for": "GIKI engineering, computing and management programmes.",
+        "source_name": "GIKI",
+        "source_url": "https://giki.edu.pk/admissions/admissions-undergraduates/undergraduate-admission-test-syllabus/",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "LUMS test": {
+        "full_name": "SAT, ACT or LUMS Common Admission Test (LCAT)",
+        "run_by": "College Board (SAT), ACT (ACT) or LUMS (LCAT)",
+        "for": "LUMS business and science schools. The LUMS law school asks for the LAT.",
+        "source_name": "LUMS",
+        "source_url": "https://admission.lums.edu.pk/admission-faqs",
+        "verification": "primary",
+        "last_verified": "2026-12-03",
+        "session": "Fall 2027"
+      },
+      "NAT": {
+        "run_by": "NTS (National Testing Service)",
+        "for": "Undergraduate admission at universities that work with NTS. It has versions by Intermediate group, such as NAT-IE for engineering.",
+        "source_name": "NTS",
+        "source_url": "https://www.nts.org.pk/new/",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "USAT": {
+        "full_name": "Undergraduate Studies Admission Test",
+        "run_by": "HEC's Education Testing Council (ETC)",
+        "for": "Undergraduate admission at universities that use it. Pick the version for your Intermediate group: Pre-Engineering (USAT-E), Pre-Medical (USAT-M), Arts and Humanities (USAT-A), Computer Science (USAT-CS), General Science (USAT-GS) or Commerce (USAT-COM).",
+        "source_name": "HEC",
+        "source_url": "https://www.hec.gov.pk/english/services/students/etc/PublishingImages/Content%20Weightages%20for%20(USAT).pdf",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "HAT": {
+        "full_name": "Higher Education Aptitude Test",
+        "run_by": "HEC's Education Testing Council (ETC)",
+        "for": "MS, MPhil and PhD admission and HEC postgraduate scholarships, after a BS. You do not need it to start a BS.",
+        "source_name": "HEC",
+        "source_url": "https://www.hec.gov.pk/english/services/students/etc/Pages/FAQ's.aspx",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "LAT": {
+        "full_name": "Law Admission Test",
+        "run_by": "HEC's Education Testing Council (ETC)",
+        "for": "LLB admission. The pass mark in 2026 was 50 out of 100.",
+        "source_name": "HEC (reported by ProPakistani)",
+        "source_url": "https://propakistani.pk/2026/10/07/hec-opens-registration-for-law-admission-test/",
+        "verification": "reported",
+        "last_verified": "2026-12-03"
+      },
+      "LAW-GAT": {
+        "full_name": "Law Graduate Assessment Test",
+        "run_by": "HEC's Education Testing Council (ETC)",
+        "for": "People who have finished a law degree, as its name says. It is not an entry test for school leavers.",
+        "source_name": "HEC",
+        "source_url": "https://www.hec.gov.pk/english/services/students/etc/Pages/FAQ's.aspx",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "ISSB": {
+        "full_name": "Inter Services Selection Board",
+        "run_by": "Pakistan's armed forces",
+        "for": "Choosing officers for the Army, Navy and Air Force, over four days.",
+        "source_name": "ISSB",
+        "source_url": "https://issb.gov.pk/",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "QAT (ICAP)": {
+        "full_name": "Qualifying Assessment Test",
+        "run_by": "ICAP",
+        "for": "CA students with 50% to 59% in Intermediate. It tests English, Mathematics and analytical reasoning.",
+        "source_name": "ICAP",
+        "source_url": "https://icap.org.pk/learn-about-ca/entry-routes/full-time-scheme/",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "NCA admission test": {
+        "run_by": "National College of Arts",
+        "for": "Fine arts, design, architecture, film and music at NCA: drawing and aptitude tests, and mathematics for architecture.",
+        "source_name": "NCA",
+        "source_url": "https://www.nca.edu.pk/college?name=admission-policy-procedures",
+        "verification": "primary",
+        "last_verified": "2026-12-03"
+      },
+      "university tests": {
+        "run_by": "Each university",
+        "for": "Many universities hold their own entry test; some admit on marks only.",
+        "check_with": "the university's admission page",
+        "verification": "unverified",
+        "last_verified": "2026-12-03",
+        "source_url": null
+      },
+      "service tests": {
+        "run_by": "The Army, Navy or Air Force",
+        "for": "Written, physical and medical tests that come before the ISSB.",
+        "check_with": "the official recruiting sites",
+        "verification": "unverified",
+        "last_verified": "2026-12-03",
+        "source_url": null
+      },
+      "portfolio or aptitude tests": {
+        "run_by": "Each art, design or fashion school",
+        "for": "A drawing test, or a folder of your own work.",
+        "check_with": "the school",
+        "verification": "unverified",
+        "last_verified": "2026-12-03",
+        "source_url": null
+      }
+    }
+  },
   "routes": {
     "description": "Ways to reach a path that the current group or stream closes (FR-99). Shown only under the anti-push rule in docs/project/EDGE_CASES.md section 3.3. Every entry must be verified per board before the pilot.",
     "anti_push": {
@@ -1446,7 +2712,9 @@
       "Every gate and route has verification, last_verified and, unless unverified, source_url.",
       "Numbers that change every session (MDCAT pass marks, merit cut-offs) are never hard-coded; the app says who sets them.",
       "Re-check every gate before each school year and before the pilot (tools/check_streams.py fails CI on a missing field).",
-      "Board rules are per board and per session: each entry names the boards it covers (applies_to_boards) and, when dated, the session. A province with several boards is not verified by one board's rule."
+      "Board rules are per board and per session: each entry names the boards it covers (applies_to_boards) and, when dated, the session. A province with several boards is not verified by one board's rule.",
+      "An unverified gate or test names who to ask in `check_with`; the app shows 'Not checked yet: ask <check_with>' and never states it as a rule. `source_name` is the short source the app shows next to 'Checked <date>'.",
+      "Merit and closing marks change every year and by institution: never stored. A figure may appear only with institution, year or session and source, and no older than 2 admission cycles (SRS FR-68)."
     ]
   },
   "doors": {
@@ -1558,6 +2826,81 @@
           "state": "extra_step",
           "gates": [
             "a_level_equivalence"
+          ]
+        }
+      ],
+      "a_level_medical": [
+        {
+          "to": "medicine",
+          "state": "open",
+          "gates": [
+            "a_level_equivalence",
+            "biology_for_medicine",
+            "mbbs_marks"
+          ],
+          "needs_biology": true
+        },
+        {
+          "to": "engineering",
+          "state": "extra_step",
+          "gates": [
+            "a_level_equivalence",
+            "premed_to_engineering"
+          ]
+        }
+      ],
+      "a_level_engineering": [
+        {
+          "to": "engineering",
+          "state": "open",
+          "gates": [
+            "a_level_equivalence",
+            "engineering_marks"
+          ]
+        },
+        {
+          "to": "medicine",
+          "state": "closed",
+          "gates": [
+            "a_level_equivalence",
+            "biology_for_medicine"
+          ],
+          "route": "additional_subject"
+        }
+      ],
+      "a_level_computing": [
+        {
+          "to": "engineering",
+          "state": "extra_step",
+          "gates": [
+            "a_level_equivalence",
+            "ics_to_engineering"
+          ]
+        },
+        {
+          "to": "medicine",
+          "state": "closed",
+          "gates": [
+            "a_level_equivalence",
+            "biology_for_medicine"
+          ]
+        }
+      ],
+      "a_level_humanities": [
+        {
+          "to": "engineering",
+          "state": "closed",
+          "gates": [
+            "a_level_equivalence",
+            "engineering_marks"
+          ]
+        },
+        {
+          "to": "medicine",
+          "state": "closed",
+          "gates": [
+            "a_level_equivalence",
+            "biology_for_medicine"
           ]
         }
       ]

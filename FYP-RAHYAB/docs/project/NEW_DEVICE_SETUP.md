@@ -114,8 +114,6 @@ Edits to `src/` appear on the phone at once (Fast Refresh).
 
 **A real phone instead of the emulator:** Settings → About phone → tap "Build number" 7 times; then Developer options → **USB debugging** on. Connect the cable, accept the prompt on the phone, and check that `adb devices` lists it. Then run `pnpm android` as above.
 
-**Quick start on a machine already set up:** from the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\start-local.ps1`. It starts the local PostgreSQL database, API, jobs worker and Metro server, and forwards the API/Metro ports when an Android device is connected. After building the APK once, add `-InstallAndOpen` to install and launch Rahyaab on the connected device.
-
 **What you will see in a development build (normal, not part of Rahyaab):**
 - a floating gear button (Expo's developer menu);
 - a one-time "Allow Rahyaab to find nearby devices?" prompt from Expo's tools: choose **Don't allow**;
@@ -163,6 +161,6 @@ This file is not in the repository, so cloud (EAS) and Linux builds keep their d
 |---|---|---|
 | Filled university templates (`docs/university/*.docx`) | They contain phone numbers | From the team's private drive |
 | Research paper PDFs | Copyright | The citations and notes are in `docs/research/`; download the papers from the publishers |
-| O*NET 31.0 CSV files | Large, and only needed to re-derive path profiles | onetcenter.org (CC BY 4.0); `tools/onet_profiles.py` explains which files |
+| O*NET 31.0 CSV files | Large, and only needed to re-derive path profiles or the career pages | onetcenter.org (CC BY 4.0); `tools/onet_profiles.py` explains which files; `tools/careers.py` uses the same two |
 | `.env` files and keys | Secrets | `python tools/dev.py up` creates local ones; production secrets live in GitHub environments |
 | AI-assistant settings files | Personal | Each developer's own |

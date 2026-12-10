@@ -1,9 +1,13 @@
 """Top-3 recommendation (M3, FR-46, FR-51, FR-53, FR-56): rank, band, explain, add Plan B and doors.
 
-Pipeline for one student (class 9-10 for now; other class modes come in FYP-2):
-1. Interest scores from forced choices or completed source-game profiles (interests.py, provisional), and
-   ability scores when measured.
-2. Evidence check (FR-51): too little play -> InsufficientEvidence, never a guessed ranking. Besides
+Pipeline for one student. Each class ranks its own decision (FR-50): class 8 a Matric group (mode `matric`),
+class 9-10 an Intermediate stream (`inter`), class 11-12 a university field, professional or technical route
+(`university`); the paths are streams.json by_class. The current-group fit check (FR-99) comes separately.
+1. Interest scores from the forced choices (interests.py, provisional) and ability scores when measured
+   (abilities.py, provisional: the caller scores the puzzles and passes theta per family; None = unmeasured).
+2. Evidence check (FR-51, FR-52): fewer than WEEKS_FOR_RESULTS completed weeks -> InsufficientEvidence
+   ("too_few_weeks"), as the app keeps the paths locked until then. Too little play -> InsufficientEvidence,
+   never a guessed ranking. Besides
    coverage, the answers must show a clear pattern: differentiation >= RANK_MIN_DIFFERENTIATION and, when
    pairs were repeated, repeated-pair agreement >= RANK_MIN_AGREEMENT. After the extra week
    (weeks_played >= 5) the result always opens, with low confidence and every band "worth_a_look".
@@ -28,12 +32,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from rahyaab_scoring import congruence, interests, rules
+from rahyaab_scoring import abilities, congruence, fitcheck, interests, rules
 from rahyaab_scoring.congruence import RIASEC
 
 M3_ID = "m3-congruence-2026.11.1"  # .1: evidence and confidence rules corrected (migration 0010)
-SUPPORTED_GRADES = {9: "9-10", 10: "9-10"}
-MODE_FOR = {"9-10": "matric"}
+SUPPORTED_GRADES = {8: "8", 9: "9-10", 10: "9-10", 11: "11-12", 12: "11-12"}
+# The API's ClassMode (FR-50). Results are append-only (ADR-0005), so results saved before 6 Dec 2026 keep
+# the old label: `matric` on those is class 9-10 (class 8 had no recommender then).
+MODE_FOR = {"8": "matric", "9-10": "inter", "11-12": "university"}
 # Provisional cut-offs from the persona simulation of 18 Nov 2026 (scoring.json confidence.interim_rules):
 # random tapping passes the ranking check about 11% of the time and is "medium" about 1% of the time;
 # consistent players pass about 99%. Re-checked in V1 and set on the pilot.
@@ -42,6 +48,9 @@ RANK_MIN_AGREEMENT = 0.6
 MEDIUM_MIN_DIFFERENTIATION = 0.55
 MEDIUM_MIN_AGREEMENT = 0.7
 BAND_ORDER = ("worth_a_look", "good", "strong")
+WEEKS_FOR_RESULTS = 4  # FR-52: the paths open after week 4 (the app's weekLoop.ts WEEKS_FOR_RESULTS)
+ABILITY_REASON_MIN = 0.5  # "your task results support it" only at or above an average ability term
+GOOD_MARKS = 0.6  # a "your marks support it" reason needs the path's subjects to average 60% or more
 
 
 class InsufficientEvidence(Exception):
@@ -54,7 +63,7 @@ class InsufficientEvidence(Exception):
 
 
 class NotSupported(Exception):
-    """A class mode the recommender does not cover yet."""
+    """A class outside 8-12 (the join rules keep them out, FR-04)."""
 
 
 @dataclass(frozen=True)
@@ -64,6 +73,7 @@ class Context:
     current_group: str | None = None
     weeks_played: int = 0
     marks: Mapping[str, float] | None = None
+    situation: str | None = None  # "My situation" (FR-104), a choice from streams.json situations
 
 
 @dataclass(frozen=True)
@@ -133,6 +143,8 @@ def _reasons(
     path_profile: Mapping[str, float],
     contributions: Mapping[str, float],
     doors: Sequence[rules.Door],
+    strong_families: Sequence[str] = (),
+    good_marks: bool = False,
 ) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     top_student = sorted(RIASEC, key=lambda t: (-student[t], RIASEC.index(t)))[:3]
@@ -140,7 +152,13 @@ def _reasons(
     if "interest" in contributions and shared:
         out.append({"code": "interest_match", "types": shared[:2]})
     if "ability" in contributions:
-        out.append({"code": "ability_support"})
+        # Undo the renormalised weight to get the path's ability term, Phi(theta) in [0, 1]. Only an at least
+        # average result is a reason "for" the path; weak puzzle results lower the fit but never claim support.
+        total_w = sum(congruence.WEIGHTS[k] for k in contributions)
+        if contributions["ability"] * total_w / congruence.WEIGHTS["ability"] >= ABILITY_REASON_MIN:
+            out.append({"code": "ability_support", "families": list(strong_families)})
+    if "marks" in contributions and good_marks:
+        out.append({"code": "marks_support"})
     open_doors = [d.to for d in doors if d.state == "open"]
     if open_doors:
         out.append({"code": "keeps_doors_open", "doors": open_doors})
@@ -169,6 +187,43 @@ def _plan_b(
     return [best]
 
 
+def _strong(theta_ability: Mapping[str, float | None], families: Sequence[str]) -> list[str]:
+    """The path's families at or above an average result (theta >= 0 on the Rasch scale).
+
+    When the reason's threshold is met (mean Phi(theta) >= 0.5) at least one family is here, so the reason
+    always names one."""
+    return [f for f in families if (v := theta_ability.get(f)) is not None and v >= 0]
+
+
+def _current(
+    context: Context,
+    streams: Mapping[str, Any],
+    theta: Mapping[str, float],
+    theta_ability: Mapping[str, float | None],
+    subjects: Any,
+    min_diff: float,
+) -> congruence.Fit | None:
+    """The fit of the student's current Matric group or Intermediate stream, on its own profile (FR-99)."""
+    level = fitcheck.CURRENT_LEVEL.get(context.grade)
+    path = (
+        next((p for p in streams["by_class"][level]["paths"] if p["id"] == context.current_group), None)
+        if level
+        else None
+    )
+    if path is None:
+        return None
+    return congruence.path_fit(
+        path["id"],
+        theta,
+        path["riasec"],
+        theta_ability,
+        path.get("abilities", []),
+        context.marks,
+        subjects(path),
+        min_diff,
+    )
+
+
 def input_hash(payload: Mapping[str, Any]) -> str:
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -180,36 +235,41 @@ def recommend(
     streams: Mapping[str, Any],
     scoring: Mapping[str, Any],
     theta_ability: Mapping[str, float | None] | None = None,
-    source_profiles: Mapping[str, Mapping[str, float]] | None = None,
-    profile_versions: Mapping[str, str] | None = None,
 ) -> Result:
     group = SUPPORTED_GRADES.get(context.grade)
     if group is None:
         raise NotSupported(f"class {context.grade} is not supported yet")
-    if source_profiles is not None and (
-        profile_versions is None
-        or set(profile_versions) != set(source_profiles)
-        or any(not isinstance(version, str) or not version for version in profile_versions.values())
-    ):
-        raise ValueError("A scoring version is required for every source-game profile")
-    paths = streams["by_class"][group]["paths"]
+    # An O Level student (class 8-10) chooses A Level subjects next, not a Matric group or an FSc stream.
+    o_level = group != "11-12" and (context.situation == "o_a_level" or context.current_group == "o_level")
+    if o_level:
+        group = "9-10"
+    paths = [
+        p
+        for p in streams["by_class"][group]["paths"]
+        if rules.offered_on(p, context.board) and rules.for_o_level_student(p, o_level)
+    ]
     theta_ability = dict(theta_ability or {})
-    profile_mode = source_profiles is not None
-    scores = interests.score_profiles(source_profiles) if source_profiles is not None else interests.score(choices)
+    scores = interests.score(choices)
     provisional = True  # interests.MODEL_ID is the interim scorer
 
     differentiation = congruence.differentiation(scores.theta)
-    problem = (
-        _pattern_problem(scores, differentiation)
-        if profile_mode
-        else _evidence_problem(scores) or _pattern_problem(scores, differentiation)
-    )
+    problem = _evidence_problem(scores) or _pattern_problem(scores, differentiation)
     after_extra_week = context.weeks_played >= 5
-    if problem and not after_extra_week and not profile_mode:
+    if context.weeks_played < WEEKS_FOR_RESULTS:
+        # FR-52: never a ranking before week 4, however clear the answers so far (a stalled student's
+        # teacher and family would otherwise see paths the student's own app still keeps locked).
+        raise InsufficientEvidence("too_few_weeks", scores.coverage)
+    if problem and not after_extra_week:
         raise InsufficientEvidence(problem, scores.coverage)
 
     m3 = scoring["m3_recommender"]
     min_diff = float(m3["congruence"]["min_differentiation"]["value"])
+    marks_subjects = m3["congruence"].get("marks_subjects", {})
+
+    def subjects(p: Mapping[str, Any]) -> list[str]:
+        found = p.get("subjects") or marks_subjects.get(p["id"], [])
+        return [x for x in found if isinstance(x, str)]
+
     differentiated = differentiation >= min_diff
     fits = [
         congruence.path_fit(
@@ -219,22 +279,23 @@ def recommend(
             theta_ability,
             p.get("abilities", []),
             context.marks,
-            p.get("subjects", []),
+            subjects(p),
             min_diff,
         )
         for p in paths
     ]
-    if all(not f.contributions for f in fits) and not after_extra_week and not profile_mode:
+    if all(not f.contributions for f in fits) and not after_extra_week:
         raise InsufficientEvidence("no_clear_pattern", scores.coverage)
 
     ordered = congruence.rank(fits, top=len(fits))
     top = ordered[:3]
     profiles = {p["id"]: p["riasec"] for p in paths}
+    by_id = {p["id"]: p for p in paths}
     door_rules = rules.all_doors([f.path_id for f in top], streams, context.current_group)
     student_phi = dict(zip(RIASEC, congruence.student_profile(scores.theta), strict=True))
     bands = m3["fit_bands"]
     ranked_ids = [f.path_id for f in ordered]
-    confidence = "low" if (profile_mode or problem or not differentiated) else _confidence(scores, differentiation)
+    confidence = "low" if (problem or not differentiated) else _confidence(scores, differentiation)
     thin_evidence = bool(problem) or not differentiated
 
     cards: list[dict[str, Any]] = []
@@ -245,19 +306,40 @@ def recommend(
                 "stream_id": f.path_id,
                 "fit": round(f.fit, 4),
                 "fit_band": _capped(fit_band(f.fit, bands), confidence, thin_evidence),
-                "reasons": _reasons(student_phi, profiles[f.path_id], f.contributions, doors),
+                "reasons": _reasons(
+                    student_phi,
+                    profiles[f.path_id],
+                    f.contributions,
+                    doors,
+                    _strong(theta_ability, by_id[f.path_id].get("abilities", [])),
+                    (congruence.marks_support(context.marks, subjects(by_id[f.path_id])) or 0.0)
+                    >= GOOD_MARKS,
+                ),
                 "doors": [d.as_json() for d in doors],
                 "plan_b": _plan_b(f.path_id, [x.path_id for x in top], ranked_ids, profiles),
             }
         )
 
-    versions = {
-        "irt": interests.PROFILE_MODEL_ID if profile_mode else interests.MODEL_ID,
-        "m3": M3_ID,
-        "rules": f"streams-{streams['version']}",
-    }
-    if profile_versions is not None:
-        versions["source_profiles"] = json.dumps(dict(sorted(profile_versions.items())), separators=(",", ":"))
+    current_fit = (
+        None
+        if o_level
+        else fitcheck.check(
+            context.grade,
+            context.current_group,
+            context.board,
+            ordered,
+            _current(context, streams, scores.theta, theta_ability, subjects, min_diff),
+            confidence,
+            thin_evidence,
+            streams,
+            scoring,
+        )
+    )
+
+    versions = {"irt": interests.MODEL_ID, "m3": M3_ID, "rules": f"streams-{streams['version']}"}
+    measured = {k: round(v, 4) for k, v in sorted(theta_ability.items()) if v is not None}
+    if measured:
+        versions["m2"] = abilities.MODEL_ID  # only when puzzles counted, so older results keep their hash
     features = {
         "theta": {t: round(scores.theta[t], 4) for t in RIASEC},
         "se": {t: round(scores.se[t], 4) for t in RIASEC},
@@ -269,25 +351,22 @@ def recommend(
         "repeated_pairs": scores.repeated_pairs,
         "agreement": None if scores.agreement is None else round(scores.agreement, 4),
         "weeks_played": context.weeks_played,
+        "ability": measured,
     }
-    if source_profiles is not None:
-        features["source_profiles"] = {
-            source: {t: round(profile[t], 4) for t in RIASEC}
-            for source, profile in sorted(source_profiles.items())
-        }
+    if current_fit is not None:
+        features["current_fit"] = current_fit  # FR-99, S-10c
+    if context.situation:
+        features["situation"] = context.situation  # FR-104: the note Results shows with this result
     hash_input = {
         "choices": sorted((interests.canonical_pair(c.pair) or c.pair, c.picked) for c in choices),
-        "profiles": {
-            source: {t: source_profiles[source][t] for t in RIASEC}
-            for source in sorted(source_profiles)
-        } if source_profiles is not None else None,
-        "profile_versions": dict(sorted(profile_versions.items())) if profile_versions is not None else {},
         "context": {
             "grade": context.grade,
             "board": context.board,
             "group": context.current_group,
             "weeks": context.weeks_played,
             "marks": dict(context.marks or {}),
+            # only when set, so results saved before FR-104 keep their hash
+            **({"situation": context.situation} if context.situation else {}),
         },
         "ability": {k: v for k, v in sorted(theta_ability.items())},
         "versions": versions,
@@ -295,7 +374,7 @@ def recommend(
     }
     applied = sorted({g for pr in door_rules.values() for g in pr.rules_applied})
     return Result(
-        mode=MODE_FOR[group],
+        mode="alevel" if o_level else MODE_FOR[group],
         ranked=cards,
         confidence=confidence,
         provisional=provisional,
