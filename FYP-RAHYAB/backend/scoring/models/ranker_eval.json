@@ -1,0 +1,362 @@
+{
+ "modes": {
+  "matric": {
+   "mode": "matric",
+   "model_id": "m3-lgbm-lambdarank-matric-2026.12.0",
+   "data": "synthetic students + simulated counsellor panel (pipeline test, not evidence)",
+   "n_train": 3000,
+   "n_test": 1500,
+   "mean_candidate_paths": 4.65,
+   "cv": {
+    "folds": 5,
+    "ndcg3_model_mean": 0.9645,
+    "ndcg3_model_sd": 0.0017,
+    "ndcg3_congruence_mean": 0.8779,
+    "ndcg3_congruence_sd": 0.0045
+   },
+   "test": {
+    "ndcg3_model": 0.9664,
+    "ndcg3_congruence": 0.8778,
+    "ndcg3_ceiling_panel_consensus": 0.9788,
+    "ndcg3_gain": 0.0885,
+    "ndcg3_gain_ci95": [
+     0.0813,
+     0.0962
+    ],
+    "overlap3_model": 0.9147,
+    "overlap3_congruence": 0.8322,
+    "top1_hit_model": 0.9913,
+    "top1_hit_congruence": 0.9467,
+    "serving_parity_max_abs_diff": 0.0
+   },
+   "by_persona": {
+    "clear": {
+     "n": 886,
+     "ndcg3_model": 0.9655,
+     "ndcg3_congruence": 0.8763
+    },
+    "noisy": {
+     "n": 368,
+     "ndcg3_model": 0.9673,
+     "ndcg3_congruence": 0.8746
+    },
+    "random": {
+     "n": 134,
+     "ndcg3_model": 0.9646,
+     "ndcg3_congruence": 0.8851
+    },
+    "few": {
+     "n": 112,
+     "ndcg3_model": 0.9725,
+     "ndcg3_congruence": 0.8919
+    }
+   },
+   "fairness_stem_top1_gap": {
+    "model": {
+     "gap": -0.0015,
+     "ci95": [
+      -0.0551,
+      0.0423
+     ],
+     "passes": true
+    },
+    "congruence": {
+     "gap": -0.0274,
+     "ci95": [
+      -0.0737,
+      0.0136
+     ],
+     "passes": true
+    },
+    "max_allowed": 0.1
+   },
+   "top_features_by_gain": [
+    [
+     "ability_min",
+     0.2553
+    ],
+    [
+     "interest_r",
+     0.1673
+    ],
+    [
+     "top_type_match",
+     0.1126
+    ],
+    [
+     "ability_support",
+     0.059
+    ],
+    [
+     "student_on_path_top",
+     0.0564
+    ],
+    [
+     "code_overlap",
+     0.0484
+    ],
+    [
+     "marks_support",
+     0.0469
+    ],
+    [
+     "ability_verbal",
+     0.0343
+    ],
+    [
+     "ability_numerical",
+     0.029
+    ],
+    [
+     "interest_cos",
+     0.0246
+    ]
+   ],
+   "promotion": {
+    "rule": "NDCG@3 gain >= 0.05, 95% CI above 0, fairness gap <= 0.1",
+    "meets_rule_on_synthetic_data": true,
+    "promoted": false,
+    "blocker": "trained on synthetic students and a simulated panel; needs the real counsellor panel labels (V5) and pilot data before it can replace congruence (scoring.json promotion_rule)"
+   }
+  },
+  "inter": {
+   "mode": "inter",
+   "model_id": "m3-lgbm-lambdarank-inter-2026.12.0",
+   "data": "synthetic students + simulated counsellor panel (pipeline test, not evidence)",
+   "n_train": 3000,
+   "n_test": 1500,
+   "mean_candidate_paths": 10.0,
+   "cv": {
+    "folds": 5,
+    "ndcg3_model_mean": 0.9066,
+    "ndcg3_model_sd": 0.0044,
+    "ndcg3_congruence_mean": 0.7417,
+    "ndcg3_congruence_sd": 0.0105
+   },
+   "test": {
+    "ndcg3_model": 0.9118,
+    "ndcg3_congruence": 0.7494,
+    "ndcg3_ceiling_panel_consensus": 0.9429,
+    "ndcg3_gain": 0.1624,
+    "ndcg3_gain_ci95": [
+     0.1514,
+     0.1741
+    ],
+    "overlap3_model": 0.8338,
+    "overlap3_congruence": 0.6687,
+    "top1_hit_model": 0.96,
+    "top1_hit_congruence": 0.8227,
+    "serving_parity_max_abs_diff": 0.0
+   },
+   "by_persona": {
+    "clear": {
+     "n": 886,
+     "ndcg3_model": 0.9098,
+     "ndcg3_congruence": 0.7568
+    },
+    "noisy": {
+     "n": 368,
+     "ndcg3_model": 0.9099,
+     "ndcg3_congruence": 0.7341
+    },
+    "random": {
+     "n": 134,
+     "ndcg3_model": 0.916,
+     "ndcg3_congruence": 0.7344
+    },
+    "few": {
+     "n": 112,
+     "ndcg3_model": 0.9294,
+     "ndcg3_congruence": 0.7589
+    }
+   },
+   "fairness_stem_top1_gap": {
+    "model": {
+     "gap": 0.001,
+     "ci95": [
+      -0.0412,
+      0.0417
+     ],
+     "passes": true
+    },
+    "congruence": {
+     "gap": -0.0077,
+     "ci95": [
+      -0.0457,
+      0.0272
+     ],
+     "passes": true
+    },
+    "max_allowed": 0.1
+   },
+   "top_features_by_gain": [
+    [
+     "ability_min",
+     0.273
+    ],
+    [
+     "interest_r",
+     0.1289
+    ],
+    [
+     "top_type_match",
+     0.1166
+    ],
+    [
+     "student_on_path_top",
+     0.106
+    ],
+    [
+     "ability_support",
+     0.0571
+    ],
+    [
+     "marks_support",
+     0.0504
+    ],
+    [
+     "path_R",
+     0.0276
+    ],
+    [
+     "marks_overall",
+     0.0264
+    ],
+    [
+     "ability_numerical",
+     0.0248
+    ],
+    [
+     "interest_cos",
+     0.0225
+    ]
+   ],
+   "promotion": {
+    "rule": "NDCG@3 gain >= 0.05, 95% CI above 0, fairness gap <= 0.1",
+    "meets_rule_on_synthetic_data": true,
+    "promoted": false,
+    "blocker": "trained on synthetic students and a simulated panel; needs the real counsellor panel labels (V5) and pilot data before it can replace congruence (scoring.json promotion_rule)"
+   }
+  },
+  "university": {
+   "mode": "university",
+   "model_id": "m3-lgbm-lambdarank-university-2026.12.0",
+   "data": "synthetic students + simulated counsellor panel (pipeline test, not evidence)",
+   "n_train": 3000,
+   "n_test": 1500,
+   "mean_candidate_paths": 19.0,
+   "cv": {
+    "folds": 5,
+    "ndcg3_model_mean": 0.8834,
+    "ndcg3_model_sd": 0.0056,
+    "ndcg3_congruence_mean": 0.6814,
+    "ndcg3_congruence_sd": 0.0111
+   },
+   "test": {
+    "ndcg3_model": 0.8854,
+    "ndcg3_congruence": 0.6843,
+    "ndcg3_ceiling_panel_consensus": 0.9288,
+    "ndcg3_gain": 0.2011,
+    "ndcg3_gain_ci95": [
+     0.1885,
+     0.2128
+    ],
+    "overlap3_model": 0.8002,
+    "overlap3_congruence": 0.6016,
+    "top1_hit_model": 0.9407,
+    "top1_hit_congruence": 0.7567,
+    "serving_parity_max_abs_diff": 0.0
+   },
+   "by_persona": {
+    "clear": {
+     "n": 886,
+     "ndcg3_model": 0.8891,
+     "ndcg3_congruence": 0.6918
+    },
+    "noisy": {
+     "n": 368,
+     "ndcg3_model": 0.8785,
+     "ndcg3_congruence": 0.6725
+    },
+    "random": {
+     "n": 134,
+     "ndcg3_model": 0.8796,
+     "ndcg3_congruence": 0.6759
+    },
+    "few": {
+     "n": 112,
+     "ndcg3_model": 0.885,
+     "ndcg3_congruence": 0.6734
+    }
+   },
+   "fairness_stem_top1_gap": {
+    "model": {
+     "gap": -0.003,
+     "ci95": [
+      -0.0437,
+      0.0419
+     ],
+     "passes": true
+    },
+    "congruence": {
+     "gap": -0.0225,
+     "ci95": [
+      -0.0585,
+      0.018
+     ],
+     "passes": true
+    },
+    "max_allowed": 0.1
+   },
+   "top_features_by_gain": [
+    [
+     "interest_r",
+     0.2448
+    ],
+    [
+     "ability_min",
+     0.2424
+    ],
+    [
+     "top_type_match",
+     0.1669
+    ],
+    [
+     "ability_support",
+     0.0493
+    ],
+    [
+     "interest_cos",
+     0.0487
+    ],
+    [
+     "marks_support",
+     0.0392
+    ],
+    [
+     "ability_verbal",
+     0.0276
+    ],
+    [
+     "marks_overall",
+     0.0234
+    ],
+    [
+     "path_A",
+     0.0193
+    ],
+    [
+     "path_R",
+     0.0153
+    ]
+   ],
+   "promotion": {
+    "rule": "NDCG@3 gain >= 0.05, 95% CI above 0, fairness gap <= 0.1",
+    "meets_rule_on_synthetic_data": true,
+    "promoted": false,
+    "blocker": "trained on synthetic students and a simulated panel; needs the real counsellor panel labels (V5) and pilot data before it can replace congruence (scoring.json promotion_rule)"
+   }
+  }
+ },
+ "note": "Synthetic students and a simulated counsellor panel: a pipeline test, NOT evidence of real-world accuracy. Re-run on the real panel labels (V5) before any claim."
+}
