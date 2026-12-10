@@ -5,6 +5,10 @@ description = "Rahyaab scoring: interest and ability estimation (M1, M2), congru
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.1", "scipy>=1.14"]
 
+[project.optional-dependencies]
+# The learned M3 ranker (ranker.py). Optional: without it every result falls back to the congruence ranking.
+ml = ["lightgbm>=4.5"]
+
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.8", "mypy>=1.13"]
 
@@ -27,3 +31,7 @@ target-version = "py312"
 strict = true
 python_version = "3.12"
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["lightgbm", "lightgbm.*"]
+ignore_missing_imports = true

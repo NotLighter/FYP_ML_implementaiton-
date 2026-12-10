@@ -22,17 +22,27 @@ class 9-10 an Intermediate stream (`inter`), class 11-12 a university field, pro
    (persona simulation, 18 Nov 2026). The SE rule returns with the Thurstonian IRT scorer.
 6. input_hash: sha256 of the canonical inputs and every model version, so the same inputs always give the
    same stored result (RFC-0003, V7).
+
+Optional learned ranker (ranker.py): when a loaded `Ranker` for this mode is passed in, it decides the ORDER of
+the cards and its TreeSHAP values decide which reasons are shown. Everything that describes fit stays on the
+congruence scale: `fit`, `fit_band`, the contributions, doors, Plan B and the current-group check (so a band is
+still a statement about congruence, and the evidence and confidence rules above are unchanged). With a ranker,
+the three cards are therefore ordered by the model and their `fit` values are not necessarily descending. The
+ranker is recorded in `model_versions` (so it is part of `input_hash`) and in `extras["ranker"]`. If it fails
+for any reason the congruence ranking is used and `extras["ranker_fallback"]` says why. Without a ranker
+nothing changes. `careers` (careers.json) adds `extras["careers"]`: the best-matching jobs behind each card.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from rahyaab_scoring import abilities, congruence, fitcheck, interests, rules
+from rahyaab_scoring import abilities, career_rank, congruence, fitcheck, interests, rules
+from rahyaab_scoring import ranker as ranker_mod
 from rahyaab_scoring.congruence import RIASEC
 
 M3_ID = "m3-congruence-2026.11.1"  # .1: evidence and confidence rules corrected (migration 0010)
@@ -145,19 +155,26 @@ def _reasons(
     doors: Sequence[rules.Door],
     strong_families: Sequence[str] = (),
     good_marks: bool = False,
+    supported: Collection[str] | None = None,
 ) -> list[dict[str, Any]]:
+    """`supported` (learned ranker only): the evidence groups whose TreeSHAP sum raised this path's score. A
+    reason is then shown only when the model also found that kind of evidence pushing the path up."""
     out: list[dict[str, Any]] = []
     top_student = sorted(RIASEC, key=lambda t: (-student[t], RIASEC.index(t)))[:3]
     shared = [t for t in top_student if path_profile[t] >= 0.5]
-    if "interest" in contributions and shared:
+
+    def backed(group: str) -> bool:
+        return supported is None or group in supported
+
+    if "interest" in contributions and shared and backed("interest"):
         out.append({"code": "interest_match", "types": shared[:2]})
-    if "ability" in contributions:
+    if "ability" in contributions and backed("ability"):
         # Undo the renormalised weight to get the path's ability term, Phi(theta) in [0, 1]. Only an at least
         # average result is a reason "for" the path; weak puzzle results lower the fit but never claim support.
         total_w = sum(congruence.WEIGHTS[k] for k in contributions)
         if contributions["ability"] * total_w / congruence.WEIGHTS["ability"] >= ABILITY_REASON_MIN:
             out.append({"code": "ability_support", "families": list(strong_families)})
-    if "marks" in contributions and good_marks:
+    if "marks" in contributions and good_marks and backed("marks"):
         out.append({"code": "marks_support"})
     open_doors = [d.to for d in doors if d.state == "open"]
     if open_doors:
@@ -235,6 +252,8 @@ def recommend(
     streams: Mapping[str, Any],
     scoring: Mapping[str, Any],
     theta_ability: Mapping[str, float | None] | None = None,
+    ranker: ranker_mod.Ranker | None = None,
+    careers: Mapping[str, Any] | None = None,
 ) -> Result:
     group = SUPPORTED_GRADES.get(context.grade)
     if group is None:
@@ -287,14 +306,35 @@ def recommend(
     if all(not f.contributions for f in fits) and not after_extra_week:
         raise InsufficientEvidence("no_clear_pattern", scores.coverage)
 
-    ordered = congruence.rank(fits, top=len(fits))
-    top = ordered[:3]
+    ordered = congruence.rank(fits, top=len(fits))  # congruence order: fitcheck and the bands read this one
+    mode = "alevel" if o_level else MODE_FOR[group]
+    explained: dict[str, ranker_mod.Explained] = {}
+    ranker_fallback: str | None = None
+    if ranker is not None:
+        if ranker.class_mode != mode:
+            ranker_fallback = "other_mode"
+        else:
+            try:
+                infos = [
+                    ranker_mod.PathInfo(p["id"], p["riasec"], p.get("abilities", []), subjects(p))
+                    for p in paths
+                ]
+                student = ranker_mod.student_features(scores, theta_ability, context.marks, context.grade)
+                explained = {e.path_id: e for e in ranker.explain(student, infos)}
+            except Exception:  # noqa: BLE001  (a ranker that fails must never break a result: keep congruence)
+                explained, ranker_fallback = {}, "ranker_error"
+    if explained:
+        by_fit = {f.path_id: f for f in ordered}
+        shown = [by_fit[pid] for pid in sorted(explained, key=lambda i: (-round(explained[i].score, 10), i))]
+    else:
+        shown = ordered
+    top = shown[:3]
     profiles = {p["id"]: p["riasec"] for p in paths}
     by_id = {p["id"]: p for p in paths}
     door_rules = rules.all_doors([f.path_id for f in top], streams, context.current_group)
     student_phi = dict(zip(RIASEC, congruence.student_profile(scores.theta), strict=True))
     bands = m3["fit_bands"]
-    ranked_ids = [f.path_id for f in ordered]
+    ranked_ids = [f.path_id for f in shown]
     confidence = "low" if (problem or not differentiated) else _confidence(scores, differentiation)
     thin_evidence = bool(problem) or not differentiated
 
@@ -314,6 +354,7 @@ def recommend(
                     _strong(theta_ability, by_id[f.path_id].get("abilities", [])),
                     (congruence.marks_support(context.marks, subjects(by_id[f.path_id])) or 0.0)
                     >= GOOD_MARKS,
+                    {g for g, v in explained[f.path_id].by_group.items() if v > 0} if explained else None,
                 ),
                 "doors": [d.as_json() for d in doors],
                 "plan_b": _plan_b(f.path_id, [x.path_id for x in top], ranked_ids, profiles),
@@ -340,6 +381,8 @@ def recommend(
     measured = {k: round(v, 4) for k, v in sorted(theta_ability.items()) if v is not None}
     if measured:
         versions["m2"] = abilities.MODEL_ID  # only when puzzles counted, so older results keep their hash
+    if explained and ranker is not None:
+        versions["ranker"] = ranker.model_id  # only when the learned ranker ordered the cards
     features = {
         "theta": {t: round(scores.theta[t], 4) for t in RIASEC},
         "se": {t: round(scores.se[t], 4) for t in RIASEC},
@@ -373,8 +416,25 @@ def recommend(
         "scoring_version": scoring.get("version"),
     }
     applied = sorted({g for pr in door_rules.values() for g in pr.rules_applied})
+    extras: dict[str, Any] = {"evidence_problem": problem, "after_extra_week": after_extra_week}
+    if explained and ranker is not None:
+        extras["ranker"] = {
+            "model_id": ranker.model_id,
+            "promoted": ranker.promoted,
+            "trained_on": ranker.trained_on,
+            "scores": {f.path_id: round(explained[f.path_id].score, 4) for f in top},
+            "shap": {
+                f.path_id: {g: round(v, 4) for g, v in explained[f.path_id].by_group.items()} for f in top
+            },
+        }
+    if ranker_fallback:
+        extras["ranker_fallback"] = ranker_fallback
+    if careers is not None:
+        extras["careers"] = {
+            f.path_id: career_rank.rank_careers(scores.theta, f.path_id, careers) for f in top
+        }
     return Result(
-        mode="alevel" if o_level else MODE_FOR[group],
+        mode=mode,
         ranked=cards,
         confidence=confidence,
         provisional=provisional,
@@ -384,5 +444,5 @@ def recommend(
         model_versions=versions,
         input_hash=input_hash(hash_input),
         is_differentiated=differentiated,
-        extras={"evidence_problem": problem, "after_extra_week": after_extra_week},
+        extras=extras,
     )

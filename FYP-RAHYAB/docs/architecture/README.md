@@ -7,6 +7,7 @@
 | [`database/schema.sql`](../../database/schema.sql) | Reviewed PostgreSQL 16 DDL that matches the ERDs |
 | [`adr/`](adr/README.md) | 16 architecture decision records |
 | [`rfc/`](rfc/README.md) | 4 RFCs, plus the RFC process and template |
+| [`ML_RANKER.md`](ML_RANKER.md) | The learned M3 ranker (LightGBM LambdaRank with TreeSHAP reasons) and career ranking: design, synthetic-data results, and the steps to turn it on once real counsellor labels exist |
 
 **FigJam:** the [old FigJam board](https://www.figma.com/board/G0iIP3edAdYZb6N6ePf6r6) holds copies of the previous Mermaid versions. It is out of date, and partly cleared because the Figma plan's limit was reached; delete it or ignore it. The `.puml` files are the source of truth. For hand-tuned figures, import a `.puml` file into draw.io (Arrange → Insert → Advanced → PlantUML).
 
