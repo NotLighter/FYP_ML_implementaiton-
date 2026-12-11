@@ -13,9 +13,11 @@ This is candidate (c) in `scoring.json` (`m3_recommender.candidates`) and `SCIEN
 | `src/rahyaab_scoring/recommend.py` | Two optional arguments, `ranker=` and `careers=`. Without them, nothing changes |
 | `tools/ml_synth.py` | Synthetic students and the simulated counsellor panel |
 | `tools/train_ranker.py` | Training, cross-validation, evaluation, fairness check; writes `models/` |
+| `tools/real_labels.py`, `tools/train_real.py` | Load the real counsellor panel's rankings (`panel_label` export) and train and cross-validate on them; write to `models_panel/` |
+| `tools/sweep_ranker.py` | Hyperparameter search and multi-seed stability, split across machines with `--shard i/n` |
 | `tools/ranker_registry_sql.py` | Prints the `model_version` INSERTs (inactive) for the manifest |
 | `models/` | `ranker_{matric,inter,university}.txt`, `ranker_manifest.json`, `ranker_eval.json`, `RANKER_EVAL.md` |
-| `tests/test_ranker.py`, `tests/test_career_rank.py` | 23 tests (the ML ones need `uv sync --extra ml`; CI installs it) |
+| `tests/test_ranker.py`, `tests/test_career_rank.py` | 28 tests (the ML ones need `uv sync --extra ml`; CI installs it) |
 
 ## How it works
 
@@ -76,10 +78,22 @@ uv run pytest -q                                    # includes the ML tests
 
 Training is deterministic for a given seed and LightGBM version (single thread, `deterministic=True`).
 
+## Using your PCs (optional, no Claude needed)
+
+Training is light, so the only real use for several machines is repeating it many times. `tools/sweep_ranker.py` tries random LightGBM settings, each scored by cross-validation under several seeds, and is built to split across machines. On PC `i` of 5 (`i` = 0 to 4):
+
+```bash
+uv run python tools/sweep_ranker.py --mode inter --trials 200 --seeds 5 --shard i/5 --out sweep
+# copy the five sweep/shard_*.jsonl files into one folder, then
+uv run python tools/sweep_ranker.py --summarize sweep
+```
+
+Re-running a shard resumes where it stopped. Add `--labels export.json` to search on the real vignettes (the run that matters once labels exist). The seeds show whether a setting is stable or just lucky; with only 30 to 60 vignettes per mode, expect wide spread. On synthetic data a sweep only tunes the simulation, so wait for real labels.
+
 ## Turning it on (when real labels exist)
 
-1. **Get real labels.** Rank the vignettes with the counsellor panel (`panel_label` table, `POST /research/labels`, V5). Replace the synthetic generator and panel in `tools/train_ranker.py` with a loader that builds a `ranker.StudentFeatures` and `ranker.PathInfo` list from each vignette (and each consented pilot profile) and uses the panel's ranking as the label (3 / 2 / 1 for first to third, 0 otherwise). `ranker.build_matrix` and the rest of the script stay as they are.
-2. **Re-evaluate on those labels** with student-grouped cross-validation. Report the NDCG@3 gain with its interval and the V6 fairness check on real group labels. With N of 100 to 150 this is exploratory, as `SCIENTIFIC_BASIS.md` already says.
+1. **Get real labels.** The counsellor panel ranks the vignettes (`panel_label` table, `POST /research/labels`, V5). Export the table as JSON or CSV (`vignette_id`, `rater_id`, `ranked_streams`) and run `uv run python tools/train_real.py --labels export.json`. `real_labels.py` turns each vignette into the same features the live scorer produces and the panel's rankings into Borda labels (3 / 2 / 1). It cannot see marks (vignettes have none), so add marks to the research vignette set if the panel's judgement depends on them. The shipped `vignettes.json` is marked synthetic; use the research set.
+2. **Read the evaluation** `train_real.py` prints and saves (`models_panel/ranker_eval_panel.json`): repeated cross-validation where every vignette is scored by models that never saw it, against congruence on the same vignettes, with a bootstrap interval. Check the panel's own rater agreement first: if the raters barely agree with each other, no ranker can match them. Report the NDCG@3 gain with its interval and the V6 fairness check on real group labels. With N of 100 to 150 this is exploratory, as `SCIENTIFIC_BASIS.md` already says.
 3. **Promote only if the rule holds**, by setting `promoted: true` in the manifest entry (and recording the evidence in `eval_report_uri`).
 4. **Register it:** `uv run python tools/ranker_registry_sql.py --artifact-base <where the files are stored>/`, run the INSERTs, review, then `UPDATE model_version SET active = true WHERE id = '...'`. Only one version per kind and mode can be active (`one_active_model`).
 5. **Wire the API.** In `backend/api/src/rahyaab_api/routers/results.py`, load the ranker once at start-up and pass it in. The mode is derived from the grade (8 is `matric`, 9-10 `inter`, 11-12 `university`):

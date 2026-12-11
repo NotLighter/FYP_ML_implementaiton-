@@ -59,12 +59,13 @@ BLOCKER = (
 )
 
 
-def lgb_params(seed: int) -> dict[str, Any]:
-    return {
+def lgb_params(seed: int, max_label: int = 9, **overrides: Any) -> dict[str, Any]:
+    """LightGBM settings. `max_label` is the largest Borda label (3 per rater); `overrides` replace any setting."""
+    params: dict[str, Any] = {
         "objective": "lambdarank",
         "metric": "ndcg",
         "ndcg_eval_at": [3],
-        "label_gain": list(range(10)),  # linear gain: the label is a Borda sum, 0-9
+        "label_gain": list(range(max_label + 1)),  # linear gain: the label is a Borda sum
         "lambdarank_truncation_level": 10,
         "learning_rate": 0.05,
         "num_leaves": 15,
@@ -81,6 +82,7 @@ def lgb_params(seed: int) -> dict[str, Any]:
         "num_threads": 1,
         "verbosity": -1,
     }
+    return {**params, **overrides}
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -94,11 +96,15 @@ def labels(cases: Sequence[ms.Case], panel: ms.Panel, draw: int) -> list[list[in
     return [panel.relevance(c, draw) for c in cases]
 
 
-def fit(cases: Sequence[ms.Case], rel: list[list[int]], rounds: int, seed: int) -> lgb.Booster:
+def fit(
+    cases: Sequence[ms.Case], rel: list[list[int]], rounds: int, seed: int, **overrides: Any
+) -> lgb.Booster:
     x, sizes = matrix(cases)
     y = np.asarray([v for r in rel for v in r], dtype=np.float64)
     data = lgb.Dataset(x, label=y, group=sizes, feature_name=list(rk.FEATURE_NAMES), free_raw_data=False)
-    return lgb.train(lgb_params(seed), data, num_boost_round=rounds)
+    max_label = max((v for r in rel for v in r), default=0)
+    params = lgb_params(seed, max(9, max_label), **overrides)
+    return lgb.train(params, data, num_boost_round=rounds)
 
 
 # ------------------------------------------------------------------------------------------------ metrics

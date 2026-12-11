@@ -142,6 +142,11 @@ def _paths(streams: Any, scoring: Any, group: str, board: str | None) -> list[rk
     return out
 
 
+def candidate_paths(streams: Any, scoring: Any, group: str, board: str | None) -> list[rk.PathInfo]:
+    """The paths a student of this class and board is offered (the same filter the recommender applies)."""
+    return _paths(streams, scoring, group, board)
+
+
 def generate(mode: str, n: int, seed: int, streams: Any, scoring: Any) -> list[Case]:
     group, grades = MODES[mode]
     rng = random.Random(seed)
